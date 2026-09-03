@@ -1,81 +1,48 @@
 import { Quote } from "lucide-react";
 
 export default function Testimonials() {
+  const quotes = [
+    { text: "{{QUOTE_1_TEXT}}", name: "{{QUOTE_1_NAME}}", role: "{{QUOTE_1_ROLE}}", avatar: "{{QUOTE_1_AVATAR_URL}}" },
+    { text: "{{QUOTE_2_TEXT}}", name: "{{QUOTE_2_NAME}}", role: "{{QUOTE_2_ROLE}}", avatar: "{{QUOTE_2_AVATAR_URL}}" },
+    { text: "{{QUOTE_3_TEXT}}", name: "{{QUOTE_3_NAME}}", role: "{{QUOTE_3_ROLE}}", avatar: "{{QUOTE_3_AVATAR_URL}}" },
+    { text: "{{QUOTE_4_TEXT}}", name: "{{QUOTE_4_NAME}}", role: "{{QUOTE_4_ROLE}}", avatar: "{{QUOTE_4_AVATAR_URL}}" },
+    { text: "{{QUOTE_5_TEXT}}", name: "{{QUOTE_5_NAME}}", role: "{{QUOTE_5_ROLE}}", avatar: "{{QUOTE_5_AVATAR_URL}}" },
+    { text: "{{QUOTE_6_TEXT}}", name: "{{QUOTE_6_NAME}}", role: "{{QUOTE_6_ROLE}}", avatar: "{{QUOTE_6_AVATAR_URL}}" },
+  ].filter((q) => q.text && q.text.trim());
+
   return (
     <section className="bg-background py-16 sm:py-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            What people are saying
+          <h2 className="text-3xl font-display font-bold tracking-[-0.02em] text-foreground sm:text-4xl">
+            {{SECTION_HEADING}}
           </h2>
         </div>
 
         <div className="mt-12 divide-y divide-border sm:mt-16">
-          <div className="py-8 first:pt-0">
-            <Quote className="h-6 w-6 text-primary" aria-hidden="true" />
-            <p className="mt-4 text-lg leading-relaxed text-foreground">
-              {"{{QUOTE_1_TEXT}}"}
-            </p>
-            <div className="mt-6 flex items-center gap-3">
-              <img
-                src="{{QUOTE_1_AVATAR_URL}}"
-                alt="{{QUOTE_1_NAME}}"
-                className="h-12 w-12 rounded-full object-cover"
-              />
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {"{{QUOTE_1_NAME}}"}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {"{{QUOTE_1_ROLE}}"}
-                </p>
+          {quotes.map((q) => (
+            <div key={q.name} className="py-8 first:pt-0 last:pb-0">
+              <Quote className="h-6 w-6 text-primary" aria-hidden="true" />
+              <p className="mt-4 text-lg leading-relaxed text-foreground">
+                {q.text}
+              </p>
+              <div className="mt-6 flex items-center gap-3">
+                <img
+                  src={q.avatar}
+                  alt={q.name}
+                  className="h-12 w-12 rounded-full object-cover"
+                />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {q.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {q.role}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="py-8">
-            <Quote className="h-6 w-6 text-primary" aria-hidden="true" />
-            <p className="mt-4 text-lg leading-relaxed text-foreground">
-              {"{{QUOTE_2_TEXT}}"}
-            </p>
-            <div className="mt-6 flex items-center gap-3">
-              <img
-                src="{{QUOTE_2_AVATAR_URL}}"
-                alt="{{QUOTE_2_NAME}}"
-                className="h-12 w-12 rounded-full object-cover"
-              />
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {"{{QUOTE_2_NAME}}"}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {"{{QUOTE_2_ROLE}}"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="py-8 last:pb-0">
-            <Quote className="h-6 w-6 text-primary" aria-hidden="true" />
-            <p className="mt-4 text-lg leading-relaxed text-foreground">
-              {"{{QUOTE_3_TEXT}}"}
-            </p>
-            <div className="mt-6 flex items-center gap-3">
-              <img
-                src="{{QUOTE_3_AVATAR_URL}}"
-                alt="{{QUOTE_3_NAME}}"
-                className="h-12 w-12 rounded-full object-cover"
-              />
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {"{{QUOTE_3_NAME}}"}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {"{{QUOTE_3_ROLE}}"}
-                </p>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

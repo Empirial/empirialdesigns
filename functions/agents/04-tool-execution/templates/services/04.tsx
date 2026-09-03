@@ -2,27 +2,21 @@ import { useState } from "react";
 
 export default function Services() {
   const services = [
-    {
-      title: "{{SERVICE_1_TITLE}}",
-      description: "{{SERVICE_1_DESC}}",
-    },
-    {
-      title: "{{SERVICE_2_TITLE}}",
-      description: "{{SERVICE_2_DESC}}",
-    },
-    {
-      title: "{{SERVICE_3_TITLE}}",
-      description: "{{SERVICE_3_DESC}}",
-    },
-  ];
+    { title: "{{SERVICE_1_TITLE}}", description: "{{SERVICE_1_DESC}}" },
+    { title: "{{SERVICE_2_TITLE}}", description: "{{SERVICE_2_DESC}}" },
+    { title: "{{SERVICE_3_TITLE}}", description: "{{SERVICE_3_DESC}}" },
+    { title: "{{SERVICE_4_TITLE}}", description: "{{SERVICE_4_DESC}}" },
+    { title: "{{SERVICE_5_TITLE}}", description: "{{SERVICE_5_DESC}}" },
+    { title: "{{SERVICE_6_TITLE}}", description: "{{SERVICE_6_DESC}}" },
+  ].filter((s) => s.title && s.title.trim());
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const active = services[activeIndex];
+  const active = services[activeIndex] || services[0];
 
   return (
     <section className="bg-background py-16 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+        <h2 className="text-center text-3xl font-display font-bold tracking-[-0.02em] text-foreground sm:text-4xl lg:text-5xl">
           {{SECTION_HEADING}}
         </h2>
 
@@ -38,7 +32,7 @@ export default function Services() {
               role="tab"
               aria-selected={index === activeIndex}
               onClick={() => setActiveIndex(index)}
-              className={`rounded-md px-5 py-2.5 text-sm font-semibold transition-colors sm:text-base ${
+              className={`rounded-md px-5 py-2.5 text-sm font-semibold transition-colors sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px ${
                 index === activeIndex
                   ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-secondary-foreground hover:bg-muted"

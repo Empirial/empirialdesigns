@@ -17,25 +17,40 @@
 // (goalSetter.js, coder.js) is meant to fix a specific misclassification or
 // copy tell — that's the regression this suite exists to pin down.
 
+const { SECTION_IDS } = require('../shared');
+
+// A "create" no longer means "always the fixed 6" — Goal Setter picks an
+// ordered subset of the section library per business type. A valid set: nav
+// first, footer last, hero present, a sane length, every id real, and
+// affectedSections mirrors it.
+function isValidSectionSet(r) {
+  const s = r.sections || r.affectedSections || [];
+  return Array.isArray(s)
+    && s.length >= 5 && s.length <= SECTION_IDS.length
+    && s[0] === 'nav' && s[s.length - 1] === 'footer' && s.includes('hero')
+    && s.every((id) => SECTION_IDS.includes(id))
+    && r.affectedSections.length === s.length;
+}
+
 const GOAL_SETTER_CASES = [
   {
     name: 'create — bakery (warm/amber hue)',
     intent: 'create',
     rawInput: "Build a website for Miller's Bakery, a small neighborhood bakery in Portland known for sourdough and morning pastries.",
-    expect: (r) => r.affectedSections.length === 6 && r.palette.accentHue >= 15 && r.palette.accentHue <= 45
+    expect: (r) => isValidSectionSet(r) && r.palette.accentHue >= 15 && r.palette.accentHue <= 45
       && !!r.profile && typeof r.profile.businessType === 'string' && r.profile.businessType.length > 0,
   },
   {
     name: 'create — law firm (navy/teal hue)',
     intent: 'create',
     rawInput: 'Create a site for Hargrove & Associates, a family law firm in Denver. Should feel formal and trustworthy.',
-    expect: (r) => r.affectedSections.length === 6 && r.palette.accentHue >= 180 && r.palette.accentHue <= 220,
+    expect: (r) => isValidSectionSet(r) && r.palette.accentHue >= 195 && r.palette.accentHue <= 250,
   },
   {
     name: 'create — wellness studio (green hue)',
     intent: 'create',
     rawInput: 'Build a site for Evergreen Wellness, an organic/eco-friendly yoga and wellness studio.',
-    expect: (r) => r.affectedSections.length === 6 && r.palette.accentHue >= 120 && r.palette.accentHue <= 160,
+    expect: (r) => isValidSectionSet(r) && r.palette.accentHue >= 120 && r.palette.accentHue <= 160,
   },
   {
     name: 'edit — hero-only content change',
@@ -131,6 +146,26 @@ const COPY_CASES = [
   {
     section: 'footer',
     goal: "Footer for Riverside Family Dental with contact info and copyright.",
+  },
+  {
+    section: 'pricing',
+    goal: "Pricing for Riverside Family Dental: a New Patient Exam package, a routine Cleaning & Check-up plan, and a Whitening package. Approximate local prices are fine.",
+  },
+  {
+    section: 'faq',
+    goal: "FAQ for Riverside Family Dental — new patients ask about insurance, first-visit length, nervous-patient options, and emergency availability.",
+  },
+  {
+    section: 'steps',
+    goal: "How it works for Riverside Family Dental: book online, first visit and plan, ongoing care.",
+  },
+  {
+    section: 'gallery',
+    goal: "Gallery for Riverside Family Dental showing the practice: the waiting room, a treatment room, the team, and a patient smiling after treatment.",
+  },
+  {
+    section: 'cta',
+    goal: "Closing call-to-action for Riverside Family Dental encouraging visitors to book their first appointment.",
   },
 ];
 

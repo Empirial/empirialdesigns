@@ -1,11 +1,15 @@
-import { Sparkles, ShieldCheck, Zap } from "lucide-react";
+import { Circle } from "lucide-react";
+/* @lucide-icons: SERVICE_1_ICON SERVICE_2_ICON SERVICE_3_ICON SERVICE_4_ICON SERVICE_5_ICON SERVICE_6_ICON */
 
 export default function Services() {
   const services = [
-    { Icon: Sparkles, title: "{{SERVICE_1_TITLE}}", description: "{{SERVICE_1_DESC}}" },
-    { Icon: ShieldCheck, title: "{{SERVICE_2_TITLE}}", description: "{{SERVICE_2_DESC}}" },
-    { Icon: Zap, title: "{{SERVICE_3_TITLE}}", description: "{{SERVICE_3_DESC}}" },
-  ];
+    { title: "{{SERVICE_1_TITLE}}", description: "{{SERVICE_1_DESC}}", Icon: SERVICE_1_ICON },
+    { title: "{{SERVICE_2_TITLE}}", description: "{{SERVICE_2_DESC}}", Icon: SERVICE_2_ICON },
+    { title: "{{SERVICE_3_TITLE}}", description: "{{SERVICE_3_DESC}}", Icon: SERVICE_3_ICON },
+    { title: "{{SERVICE_4_TITLE}}", description: "{{SERVICE_4_DESC}}", Icon: SERVICE_4_ICON },
+    { title: "{{SERVICE_5_TITLE}}", description: "{{SERVICE_5_DESC}}", Icon: SERVICE_5_ICON },
+    { title: "{{SERVICE_6_TITLE}}", description: "{{SERVICE_6_DESC}}", Icon: SERVICE_6_ICON },
+  ].filter((s) => s.title && s.title.trim());
 
   return (
     <section className="bg-background py-24">
@@ -15,15 +19,17 @@ export default function Services() {
         </h2>
 
         <div className="mt-12 divide-y divide-border border-t border-border">
-          {services.map(({ Icon, title, description }) => (
-            <div key={title} className="flex items-start gap-5 py-7">
-              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <div>
-                <h3 className="text-base font-medium text-foreground">{title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.7] text-muted-foreground">{description}</p>
+          {services.map(({ title, description, Icon }) => {
+            return (
+              <div key={title} className="flex items-start gap-5 py-7">
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div>
+                  <h3 className="text-base font-medium text-foreground">{title}</h3>
+                  <p className="mt-2 text-[15px] leading-[1.7] text-muted-foreground">{description}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

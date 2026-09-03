@@ -2,7 +2,7 @@ export default function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground border-t border-border">
       <div className="mx-auto max-w-5xl px-6 py-12 text-center">
-        <span className="text-xl font-bold tracking-tight">
+        <span className="text-xl font-display font-bold tracking-[-0.02em]">
           {{COMPANY_NAME}}
         </span>
 

@@ -15,6 +15,7 @@ const fetch = require("node-fetch");
 // pipeline.js itself is cheap to load (no heavy transitive deps beyond
 // node-fetch, already required above), so it's safe to require eagerly.
 const { runPipeline, SECTION_FILES } = require("./agents/05-agent-loop/pipeline");
+const { getActiveModelConfig } = require("./agents/01-model/provider");
 const { buildIndexCssFile, clampHue, clampSaturation, partitionByOwnership } = require("./agents/shared");
 const { buildRepoStatusSnapshot } = require("./agents/06-memory-context/repoStatus");
 // Cheap to require eagerly, same as pipeline.js above — preview.js's own
@@ -36,6 +37,17 @@ const { buildAuthUrl, exchangeCodeForTokens, getValidAccessToken } = require("./
 const { getVerificationToken, verifySite } = require("./integrations/google/verification");
 const { addSite, submitSitemap: submitSitemapToGoogle, getSearchAnalytics, inspectUrl } = require("./integrations/google/searchConsole");
 const { MAX_IMAGES_PER_SITE, buildImagePrompt, generateImage: generateOpenRouterImage } = require("./integrations/openrouter/imageGeneration");
+const { generateImage: generateHuggingFaceImage } = require("./integrations/huggingface/imageGeneration");
+
+// Which text-to-image backend generateImage uses. 'openrouter' (paid, dormant
+// until funded) stays the default so nothing changes silently; set
+// IMAGE_PROVIDER=huggingface in the env to use HF's free serverless inference.
+function resolveImageProvider() {
+  const name = (process.env.IMAGE_PROVIDER || 'openrouter').toLowerCase();
+  return name === 'huggingface'
+    ? { name, generate: generateHuggingFaceImage }
+    : { name: 'openrouter', generate: generateOpenRouterImage };
+}
 const { generateSpeech } = require("./integrations/openrouter/textToSpeech");
 const { runPageSpeed } = require("./integrations/google/pagespeed");
 const { createMonitor: createUptimeMonitor, getMonitorStatus: getUptimeMonitorStatus, deleteMonitor: deleteUptimeMonitor } = require("./integrations/uptime/uptimeRobot");
@@ -166,6 +178,18 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        display: ["var(--font-display)"],
+        body: ["var(--font-body)"],
+        sans: ["var(--font-body)"],
+      },
+      boxShadow: {
+        sm: "var(--shadow-sm)",
+        DEFAULT: "var(--shadow-md)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        xl: "var(--shadow-lg)",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -254,6 +278,18 @@ function getTailwindConfig() {
           md: "calc(var(--radius) - 2px)",
           sm: "calc(var(--radius) - 4px)",
         },
+        fontFamily: {
+          display: ["var(--font-display)"],
+          body: ["var(--font-body)"],
+          sans: ["var(--font-body)"],
+        },
+        boxShadow: {
+          sm: "var(--shadow-sm)",
+          DEFAULT: "var(--shadow-md)",
+          md: "var(--shadow-md)",
+          lg: "var(--shadow-lg)",
+          xl: "var(--shadow-lg)",
+        },
         keyframes: {
           "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
           "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },
@@ -327,8 +363,24 @@ async function compileTailwindCss(files) {
 // "Color palette" section) — undefined only for call sites that haven't
 // been updated to pass one, in which case buildPaletteVars falls back to
 // DEFAULT_PALETTE's quiet neutral gray.
-function getShellFiles(companyName, palette) {
+// A tiny brand monogram favicon as an inline SVG data URI — no extra file, no
+// /favicon.ico 404 (the default generated site had one). Rounded square in the
+// site's primary color with the company's first initial; falls back to a dot
+// when there's no name yet.
+function faviconDataUri(companyName, palette) {
+  const p = require("./agents/shared").buildPaletteVars(palette || {});
+  const primary = `hsl(${p.primary})`;
+  const letter = (companyName || "").trim().charAt(0).toUpperCase();
+  const glyph = letter
+    ? `<text x="16" y="22" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${letter}</text>`
+    : `<circle cx="16" cy="16" r="5" fill="#fff"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${primary}"/>${glyph}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+function getShellFiles(companyName, palette, fontPairing) {
   const title = companyName ? `${companyName}` : "AI-generated website";
+  const favicon = faviconDataUri(companyName, palette);
   return {
     "package.json": `{
   "name": "generated-project",
@@ -363,6 +415,7 @@ function getShellFiles(companyName, palette) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="${favicon}" />
     <title>${title}</title>
   </head>
   <body>
@@ -404,7 +457,7 @@ export default function App() {
   );
 }
 `,
-    "src/index.css": buildIndexCssFile(palette),
+    "src/index.css": buildIndexCssFile(palette, fontPairing),
   };
 }
 
@@ -747,14 +800,16 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
     // 2. Parse Request
     const { prompt, repoName: providedRepoName, companyName, googlePlaceId } = req.body;
 
-    // 3. Environment Variables
-    const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
-    const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
+    // 3. Environment Variables. The LLM backend (key + model + endpoint) is
+    // resolved by LLM_PROVIDER via agents/01-model/provider.js — DeepSeek by
+    // default, Hugging Face's router when LLM_PROVIDER=huggingface.
+    const { apiKey: LLM_API_KEY, model: LLM_MODEL, provider: LLM_PROVIDER, keyEnv: LLM_KEY_ENV } = getActiveModelConfig();
     const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
-    if (!DEEPSEEK_API_KEY || !GITHUB_TOKEN) {
-      return res.status(500).json({ error: 'Server configuration error: Missing API Keys' });
+    if (!LLM_API_KEY || !GITHUB_TOKEN) {
+      return res.status(500).json({ error: `Server configuration error: missing ${!LLM_API_KEY ? LLM_KEY_ENV : 'GITHUB_TOKEN'}` });
     }
+    console.log(`createWebsite: using LLM provider "${LLM_PROVIDER}" model "${LLM_MODEL}"`);
 
     try {
       const detected = detectWebsiteType(prompt);
@@ -841,8 +896,8 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
       const pipelineResult = await runPipeline({
         intent: 'create',
         rawInput: prompt,
-        apiKey: DEEPSEEK_API_KEY,
-        model: DEEPSEEK_MODEL,
+        apiKey: LLM_API_KEY,
+        model: LLM_MODEL,
         realReviews,
         googlePlaceId,
         getFileContent: async () => 'none — new file',
@@ -856,11 +911,17 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
       for (const [path, content] of Object.entries(BASE_FILES)) {
         files.push({ path, content });
       }
-      for (const [path, content] of Object.entries(getShellFiles(companyName, pipelineResult.palette))) {
+      for (const [path, content] of Object.entries(getShellFiles(companyName, pipelineResult.palette, pipelineResult.fontPairing))) {
         files.push({ path, content });
       }
+      // Pipeline output. It now also emits src/App.tsx (generated from the
+      // chosen section set — see pipeline.js), which must WIN over the
+      // create-time default getShellFiles just pushed for the same path.
+      // Dedup by path, last write wins.
       for (const f of pipelineResult.files) {
-        files.push({ path: f.path, content: f.content });
+        const existing = files.find((x) => x.path === f.path);
+        if (existing) existing.content = f.content;
+        else files.push({ path: f.path, content: f.content });
       }
 
       // Step 6a: SEO — PDF sections 8-13. Built from what's already known
@@ -988,6 +1049,7 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
         section_manifest: pipelineResult.newSectionManifest,
         style: pipelineResult.style,
         palette: pipelineResult.palette,
+        font_pairing: pipelineResult.fontPairing,
         // Persistent business-context doc (agents/06-memory-context/
         // businessProfile.js) — built once here from Goal Setter's own
         // create-time inference, read back and carried forward on every
@@ -1086,11 +1148,12 @@ exports.aiChat = functions.https.onRequest((req, res) => {
       if (!rateLimit.allowed) return rateLimitResponse(res, rateLimit.retryAfterMs);
 
       const { messages, repoOwner, repoName } = req.body;
-      const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
-      const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
+      // LLM backend resolved by LLM_PROVIDER — see agents/01-model/provider.js.
+      const { apiKey: LLM_API_KEY, model: LLM_MODEL, provider: LLM_PROVIDER } = getActiveModelConfig();
       const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
-      if (!DEEPSEEK_API_KEY || !GITHUB_TOKEN) return res.status(500).json({ error: 'Missing API Key' });
+      if (!LLM_API_KEY || !GITHUB_TOKEN) return res.status(500).json({ error: 'Missing API Key' });
+      console.log(`aiChat: using LLM provider "${LLM_PROVIDER}" model "${LLM_MODEL}"`);
       if (!repoOwner || !repoName) return res.status(400).json({ error: 'Missing repoOwner/repoName' });
 
       const rawInput = messages?.length ? messages[messages.length - 1]?.content || '' : '';
@@ -1104,6 +1167,7 @@ exports.aiChat = functions.https.onRequest((req, res) => {
       let sectionManifest;
       let priorStyle;
       let priorPalette;
+      let priorFontPairing;
       let priorBusinessProfile;
       let googlePlaceId;
       let repoData = null;
@@ -1117,6 +1181,11 @@ exports.aiChat = functions.https.onRequest((req, res) => {
         // 'default'/DEFAULT_PALETTE inside the pipeline.
         priorStyle = repoData ? repoData.style : undefined;
         priorPalette = repoData ? repoData.palette : undefined;
+        // Font pairing — decided once at creation, carried forward on every
+        // edit unless the edit explicitly asks to change fonts (pipeline.js's
+        // `refont`, mirrors `recolor`). Undefined for a pre-typography repo,
+        // which resolveFontPairing treats as the 'default' pairing.
+        priorFontPairing = repoData ? repoData.font_pairing : undefined;
         // Persistent business-context doc (agents/06-memory-context/
         // businessProfile.js) — undefined for a repo created before this
         // existed, same fallback shape as priorStyle/priorPalette above;
@@ -1212,11 +1281,12 @@ exports.aiChat = functions.https.onRequest((req, res) => {
       const pipelineResult = await runPipeline({
         intent: 'edit',
         rawInput,
-        apiKey: DEEPSEEK_API_KEY,
-        model: DEEPSEEK_MODEL,
+        apiKey: LLM_API_KEY,
+        model: LLM_MODEL,
         sectionManifest,
         priorStyle,
         priorPalette,
+        priorFontPairing,
         priorBusinessProfile,
         realReviews,
         googlePlaceId,
@@ -1315,6 +1385,7 @@ exports.aiChat = functions.https.onRequest((req, res) => {
           section_manifest: pipelineResult.newSectionManifest,
           style: pipelineResult.style,
           palette: pipelineResult.palette,
+          font_pairing: pipelineResult.fontPairing,
           business_profile: pipelineResult.businessProfile,
           last_updated: nowIso,
         };
@@ -1704,7 +1775,17 @@ exports.setThemeColor = functions.https.onRequest((req, res) => {
         accentHue: clampHue(accentHue),
         accentSaturation: clampSaturation(accentSaturation),
       };
-      const content = buildIndexCssFile(palette);
+      // Carry the repo's locked-in font pairing through — buildIndexCssFile
+      // owns the font @import + --font-* vars too, so rebuilding the file from
+      // palette alone would silently strip the site's typography.
+      let fontPairing;
+      try {
+        const repoSnap = await ref.get();
+        fontPairing = repoSnap.exists ? repoSnap.data().font_pairing : undefined;
+      } catch (e) {
+        console.error('setThemeColor: failed to read font_pairing, using default:', e);
+      }
+      const content = buildIndexCssFile(palette, fontPairing);
 
       await ref.collection('files').doc(encodeURIComponent('src/index.css')).set({
         path: 'src/index.css',
@@ -2274,7 +2355,8 @@ exports.generateImage = functions.runWith({ timeoutSeconds: 60, memory: '256MB' 
       }
 
       const prompt = userPrompt || buildImagePrompt({ businessType: businessType || 'business', asset: assetType, brandTone, locationContext });
-      const { buffer, mimeType, costUsd, model } = await generateOpenRouterImage({ prompt, aspectRatio });
+      const imageProvider = resolveImageProvider();
+      const { buffer, mimeType, costUsd, model } = await imageProvider.generate({ prompt, aspectRatio });
 
       const ext = (mimeType.split('/')[1] || 'webp').replace(/[^a-z0-9]/gi, '');
       const storagePath = `project_assets/${repoId}/${assetType || 'image'}-${Date.now()}.${ext}`;
@@ -2289,7 +2371,7 @@ exports.generateImage = functions.runWith({ timeoutSeconds: 60, memory: '256MB' 
         prompt,
         altText: `${assetType || 'Image'} for ${businessType || 'the business'}`.slice(0, 120),
         model,
-        provider: 'openrouter',
+        provider: imageProvider.name,
         storagePath,
         publicUrl,
         mimeType,

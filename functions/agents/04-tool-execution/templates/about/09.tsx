@@ -1,11 +1,19 @@
 import { Check } from "lucide-react";
 
 export default function About() {
+  const items = [
+    "{{CHECKLIST_ITEM_1}}",
+    "{{CHECKLIST_ITEM_2}}",
+    "{{CHECKLIST_ITEM_3}}",
+    "{{CHECKLIST_ITEM_4}}",
+    "{{CHECKLIST_ITEM_5}}",
+  ].filter((item) => item && item.trim());
+
   return (
     <section className="bg-background py-16 md:py-24">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 md:grid-cols-2 md:gap-16 md:px-8">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+          <h2 className="text-3xl font-display font-bold tracking-[-0.02em] text-foreground md:text-4xl">
             {{HEADING}}
           </h2>
           <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
@@ -16,30 +24,17 @@ export default function About() {
           </p>
         </div>
         <ul className="space-y-4">
-          <li className="flex items-start gap-4 rounded-lg border border-border bg-card p-4 text-card-foreground">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="pt-1 text-base leading-relaxed text-foreground">
-              {{CHECKLIST_ITEM_1}}
-            </p>
-          </li>
-          <li className="flex items-start gap-4 rounded-lg border border-border bg-card p-4 text-card-foreground">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="pt-1 text-base leading-relaxed text-foreground">
-              {{CHECKLIST_ITEM_2}}
-            </p>
-          </li>
-          <li className="flex items-start gap-4 rounded-lg border border-border bg-card p-4 text-card-foreground">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="pt-1 text-base leading-relaxed text-foreground">
-              {{CHECKLIST_ITEM_3}}
-            </p>
-          </li>
+          {items.map((item, i) => (
+            <li
+              key={i}
+              className="flex items-start gap-4 rounded-lg border border-border bg-card p-4 text-card-foreground"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Check className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="pt-1 text-base leading-relaxed text-foreground">{item}</p>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

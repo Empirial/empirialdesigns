@@ -18,5 +18,12 @@ module.exports = {
     'Brutalist style: 3 hard-bordered blocks in one bordered row, no rounding, blunt uppercase titles.',
     'Minimalist style: quiet stacked list rows (icon + title + description), divider lines, no cards.',
   ],
-  extraInstructions: '',
+  extraInstructions: [
+    'Return between 3 and 6 services that reflect what this business actually offers.',
+    'Fill SERVICE_1 through SERVICE_N for the real count, then leave every remaining',
+    'slot up to SERVICE_6 (title, description, and any price/CTA/image fields) as an',
+    'empty string. Never invent filler services or pad to a fixed number just to fill',
+    'slots — unused slots are dropped automatically.',
+    'Each SERVICE_N_DESC is 2 to 3 sentences. Use curly quotes and never use em dashes.',
+  ].join(' '),
 };

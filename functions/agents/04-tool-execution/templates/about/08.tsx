@@ -10,7 +10,7 @@ export default function About() {
           />
         </div>
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+          <h2 className="text-3xl font-display font-bold tracking-[-0.02em] text-foreground md:text-4xl">
             {{HEADING}}
           </h2>
           <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">

@@ -19,5 +19,5 @@ module.exports = {
     'Brutalist style: inverted high-contrast 4-column footer (dark fill), bold uppercase everything, one accent-colored hover state.',
     'Minimalist style: quiet 3-column footer, thin hairline divider, no icons background fill.',
   ],
-  extraInstructions: '',
+  extraInstructions: 'SOCIAL_FACEBOOK_HREF / SOCIAL_INSTAGRAM_HREF / SOCIAL_TWITTER_HREF / SOCIAL_LINKEDIN_HREF: only fill one with a full profile URL if the business actually gave you that handle or link. Otherwise leave it an empty string — a blank one is dropped, never shown as a dead link.',
 };

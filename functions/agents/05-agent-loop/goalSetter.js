@@ -12,7 +12,7 @@
 // the affected_sections logic, or the contact-details handling — this file
 // only owns the call itself and how the response is parsed/validated.
 const { callAgent, SAMPLING_PROFILES } = require('../01-model/provider');
-const { extractJson, ALL_SECTIONS, STYLES, clampHue, clampSaturation } = require('../shared');
+const { extractJson, ALL_SECTIONS, SECTION_IDS, CORE_SECTIONS, ALWAYS_SECTIONS, orderSections, STYLES, clampHue, clampSaturation, FONT_PAIRING_IDS, resolveFontPairing } = require('../shared');
 const { buildSystemPrompt } = require('../02-system-prompts/goalSetter');
 
 async function run(apiKey, model, { intent, rawInput, sectionManifest, businessProfile }) {
@@ -45,9 +45,20 @@ async function run(apiKey, model, { intent, rawInput, sectionManifest, businessP
     : [];
   const sectionGoals = (parsed.section_goals && typeof parsed.section_goals === 'object') ? parsed.section_goals : {};
 
-  // "create" always means all 6 — enforced here, not trusted to the model.
+  // "create" — the Goal Setter picks an ordered subset of the section library
+  // for this business type (was "always the fixed 6"). Validate hard: only
+  // real section ids, the always-on sections (nav/hero/footer) forced in,
+  // deterministic render order applied, and a sane fallback to the core six
+  // if the model returned nothing usable. Every chosen section is "affected"
+  // on a create (all get written).
+  let sections = [];
   if (intent === 'create') {
-    affectedSections = [...ALL_SECTIONS];
+    const picked = Array.isArray(parsed.sections)
+      ? parsed.sections.filter((s) => SECTION_IDS.includes(s))
+      : [];
+    const withAlways = [...new Set([...picked, ...ALWAYS_SECTIONS])];
+    sections = orderSections(withAlways.length > ALWAYS_SECTIONS.length ? withAlways : CORE_SECTIONS);
+    affectedSections = [...sections];
   }
 
   // Deterministic safety net, edit-only: if the model came back with no
@@ -80,6 +91,12 @@ async function run(apiKey, model, { intent, rawInput, sectionManifest, businessP
   // by a later unrelated edit.
   const style = STYLES.includes(parsed.style) ? parsed.style : 'default';
 
+  // Font pairing — only meaningful on 'create' (pipeline.js carries the repo's
+  // locked-in pairing forward on an edit, unless `refont` below). resolveFontPairing
+  // normalizes anything unexpected to the 'default' pairing, so this is always
+  // a real id.
+  const fontPairing = resolveFontPairing(parsed.font_pairing);
+
   // Computed on every call (create and edit alike) — clampHue/clampSaturation
   // guarantee this is always a well-formed object (never garbage from a
   // malformed model response), so pipeline.js and index.js never need a
@@ -109,6 +126,15 @@ async function run(apiKey, model, { intent, rawInput, sectionManifest, businessP
   // which would otherwise defeat the whole point of a deterministic net.
   const COLOR_KEYWORDS = /\b(colou?r|palette|hue|shade|theme|re-?colou?r)\b/i;
   const recolor = intent === 'edit' && (parsed.recolor === true || COLOR_KEYWORDS.test(cleanRequest) || COLOR_KEYWORDS.test(rawInput));
+
+  // Refont — edit-only, same shape and reasoning as `recolor`: an explicit
+  // request to change the site's fonts/typography ("use a serif", "change the
+  // font", "make the typography more editorial"). A deterministic keyword net
+  // backs the model up because a miss reads as "I asked to change the font and
+  // nothing happened". Narrow enough (`font`/`typeface`/`typography`/`serif`)
+  // that it won't fire on ordinary copy edits.
+  const FONT_KEYWORDS = /\b(fonts?|typefaces?|typography|serif|sans-?serif|lettering)\b/i;
+  const refont = intent === 'edit' && (parsed.refont === true || FONT_KEYWORDS.test(cleanRequest) || FONT_KEYWORDS.test(rawInput));
 
   // Edit-only, model-classified (no deterministic keyword net here, unlike
   // recolor/section-name above — "live", "published", "SEO" etc. show up in
@@ -190,10 +216,13 @@ async function run(apiKey, model, { intent, rawInput, sectionManifest, businessP
     cleanRequest,
     summary: typeof parsed.summary === 'string' ? parsed.summary : cleanRequest,
     affectedSections,
+    sections,
     sectionGoals,
     style,
     palette,
+    fontPairing,
     recolor,
+    refont,
     statusQuery,
     fileFix,
     realAddress,

@@ -1,26 +1,17 @@
 export default function Services() {
   const services = [
-    {
-      image: "{{SERVICE_1_IMAGE_URL}}",
-      title: "{{SERVICE_1_TITLE}}",
-      description: "{{SERVICE_1_DESC}}",
-    },
-    {
-      image: "{{SERVICE_2_IMAGE_URL}}",
-      title: "{{SERVICE_2_TITLE}}",
-      description: "{{SERVICE_2_DESC}}",
-    },
-    {
-      image: "{{SERVICE_3_IMAGE_URL}}",
-      title: "{{SERVICE_3_TITLE}}",
-      description: "{{SERVICE_3_DESC}}",
-    },
-  ];
+    { image: "{{SERVICE_1_IMAGE_URL}}", title: "{{SERVICE_1_TITLE}}", description: "{{SERVICE_1_DESC}}" },
+    { image: "{{SERVICE_2_IMAGE_URL}}", title: "{{SERVICE_2_TITLE}}", description: "{{SERVICE_2_DESC}}" },
+    { image: "{{SERVICE_3_IMAGE_URL}}", title: "{{SERVICE_3_TITLE}}", description: "{{SERVICE_3_DESC}}" },
+    { image: "{{SERVICE_4_IMAGE_URL}}", title: "{{SERVICE_4_TITLE}}", description: "{{SERVICE_4_DESC}}" },
+    { image: "{{SERVICE_5_IMAGE_URL}}", title: "{{SERVICE_5_TITLE}}", description: "{{SERVICE_5_DESC}}" },
+    { image: "{{SERVICE_6_IMAGE_URL}}", title: "{{SERVICE_6_TITLE}}", description: "{{SERVICE_6_DESC}}" },
+  ].filter((s) => s.title && s.title.trim());
 
   return (
     <section className="bg-background py-16 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+        <h2 className="text-center text-3xl font-display font-bold tracking-[-0.02em] text-foreground sm:text-4xl lg:text-5xl">
           {{SECTION_HEADING}}
         </h2>
 

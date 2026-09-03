@@ -3,7 +3,7 @@ export default function About() {
     <section className="bg-background py-16 md:py-24">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 md:grid-cols-2 md:gap-16 md:px-8">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+          <h2 className="text-3xl font-display font-bold tracking-[-0.02em] text-foreground md:text-4xl">
             {{HEADING}}
           </h2>
           <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">

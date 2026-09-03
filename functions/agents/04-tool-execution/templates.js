@@ -10,9 +10,68 @@
 // just a comment.
 const fs = require('fs');
 const path = require('path');
+const { resolveIcon, ICON_NAMES } = require('./icons');
 
 const TEMPLATES_DIR = path.join(__dirname, 'templates');
 const TOKEN_RE = /\{\{([A-Z0-9_]+)\}\}/g;
+
+// Per-item icons are neither copy (never sent to the LLM) nor an asset URL —
+// they resolve deterministically from the item's own title/name via icons.js.
+// A template refers to one by a bare SCREAMING_SNAKE identifier ending _ICON
+// (e.g. `Icon: SERVICE_1_ICON` in an array entry — a plain undefined
+// identifier, so the raw .tsx still parses), and declares every one it uses in
+// a marker comment on its own line right under the import:
+//   /* @lucide-icons: SERVICE_1_ICON SERVICE_2_ICON SERVICE_3_ICON */
+// applyIconTokens() (run first inside stamp()) resolves each, replaces the bare
+// identifier with the lucide-react component name, rewrites the template's
+// `import { … } from "lucide-react"` line to the exact union of icons used
+// (plus any the template already imported for its own chrome, e.g.
+// ChevronDown), and strips the marker. A namespace import (`import * as
+// Icons`) is deliberately avoided — it forces the whole ~1500-module lucide
+// barrel through the in-browser Sandpack bundler (see functions/preview.js on
+// the lucide render cost).
+const ICON_IDENT_RE = /\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_ICON)\b/g;
+const ICON_MARKER_RE = /^[ \t]*\/\*\s*@lucide-icons:\s*([A-Z0-9_ \t]+?)\s*\*\/[ \t]*\r?\n/m;
+const LUCIDE_IMPORT_RE = /import\s*\{([^}]*)\}\s*from\s*["']lucide-react["'];?/;
+
+// A {{*_ICON}} braced token would be wrong (it can't sit in JS value position);
+// icon refs are bare identifiers. This just names the concept for callers that
+// filter token lists — the real detection is ICON_IDENT_RE below.
+function isIconToken(token) {
+  return /_ICON$/.test(token);
+}
+
+// Resolves every *_ICON identifier the marker names, replaces it in the source
+// with the resolved lucide component name, rewrites the lucide-react import,
+// and strips the marker. Missing/blank items resolve to Circle so the unused
+// array entry still parses before the template's own .filter() drops it.
+function applyIconTokens(source, values) {
+  const marker = source.match(ICON_MARKER_RE);
+  if (!marker) return source;
+
+  let out = source.replace(ICON_MARKER_RE, '');
+  const used = new Set();
+
+  for (const token of marker[1].trim().split(/\s+/)) {
+    const base = token.replace(/_ICON$/, '');
+    const override = values[token];
+    const hint = override
+      || values[`${base}_TITLE`] || values[`${base}_NAME`] || values[`${base}_LABEL`] || '';
+    const name = ICON_NAMES.has(override)
+      ? override
+      : (String(hint).trim() ? resolveIcon(hint) : 'Circle');
+    used.add(name);
+    out = out.replace(new RegExp(`\\b${token}\\b`, 'g'), name);
+  }
+
+  const existing = out.match(LUCIDE_IMPORT_RE);
+  if (existing) {
+    for (const n of existing[1].split(',').map((s) => s.trim()).filter(Boolean)) used.add(n);
+  }
+  const importLine = `import { ${[...used].sort().join(', ')} } from "lucide-react";`;
+  out = existing ? out.replace(LUCIDE_IMPORT_RE, importLine) : `${importLine}\n${out}`;
+  return out;
+}
 
 // A token used as a bare JSX attribute value — e.g. `href={{NAV_LINK_HREF}}`
 // — reads as valid JSX at template-authoring time (a `{...}` expression
@@ -38,6 +97,17 @@ function loadTemplate(section, wireframeId) {
       `Template ${section}/${wireframeId} has a bare-braced token in attribute position (${badMatch[0]}), ` +
       `which stamp() would turn into invalid JSX (e.g. href=#hero). Wrap it in a template literal instead: ` +
       `${badMatch[0].split('=')[0]}={\`${badMatch[0].split('=')[1]}\`}`
+    );
+  }
+  // An *_ICON identifier only resolves if applyIconTokens() runs, which needs
+  // the marker. A bare *_ICON with no marker would ship as an undefined
+  // identifier and crash the generated site — fail at load instead.
+  ICON_IDENT_RE.lastIndex = 0;
+  const markerless = source.replace(ICON_MARKER_RE, '');
+  if (ICON_IDENT_RE.test(markerless) && !ICON_MARKER_RE.test(source)) {
+    throw new Error(
+      `Template ${section}/${wireframeId} refers to an *_ICON identifier but has no ` +
+      `"/* @lucide-icons: ... */" marker line — add one under the import listing every *_ICON identifier it uses.`
     );
   }
   return source;
@@ -75,6 +145,9 @@ function assetFallback(token, section) {
 // expression referencing an undefined identifier X), so an unresolved
 // token would break the generated site's build, not just look wrong.
 function stamp(templateSource, section, values) {
+  // Resolve {{*_ICON}} tokens + rewrite the lucide-react import first — this
+  // mutates `values` so the token pass below stamps the bare component name.
+  templateSource = applyIconTokens(templateSource, values);
   return templateSource.replace(TOKEN_RE, (match, token) => {
     if (token === 'COPYRIGHT_YEAR') return String(new Date().getFullYear());
     // A real avatar URL (from runCoder.js's applyRealReviews) wins over the
@@ -152,6 +225,38 @@ const MAP_SLOT_MARKER_LINE_RE = /^[ \t]*\{\/\* MAP_EMBED_SLOT_(?:START|END) \*\/
 // replaces that placeholder in place instead of stacking a second map below
 // it; with no real source available, the marker comments are just stripped
 // and the honest placeholder stays.
+// Unsplash's API terms require crediting each photographer with a link back.
+// Stock photos are resolved per-section in coders/runCoder.js, but the credit
+// line belongs in one place — the footer — so pipeline.js collects every
+// section's credits and calls this once on the assembled footer file, right
+// before </footer> (same insertion point as injectMapEmbed). No-op with no
+// credits (feature disabled, or every fetch fell back to a placeholder).
+function injectPhotoCredit(footerContent, credits) {
+  if (!Array.isArray(credits) || credits.length === 0) return footerContent;
+  const seen = new Set();
+  const unique = [];
+  for (const c of credits) {
+    const key = `${c.credit}|${c.provider}`;
+    if (c.credit && !seen.has(key)) { seen.add(key); unique.push(c); }
+  }
+  if (unique.length === 0) return footerContent;
+
+  const shown = unique.slice(0, 4);
+  const names = shown.map((c) => (c.creditUrl
+    ? `<a href="${c.creditUrl}" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">${c.credit}</a>`
+    : c.credit)).join(', ');
+  const providers = [...new Set(unique.map((c) => c.provider).filter(Boolean))].join(' and ');
+  const more = unique.length > shown.length ? ' and others' : '';
+  const block = `
+      <p className="mt-6 text-xs text-muted-foreground">
+        Photography by ${names}${more}${providers ? ` via ${providers}` : ''}.
+      </p>
+`;
+  const closeIdx = footerContent.lastIndexOf('</footer>');
+  if (closeIdx === -1) return footerContent;
+  return footerContent.slice(0, closeIdx) + block + '    ' + footerContent.slice(closeIdx);
+}
+
 function injectMapEmbed(footerContent, placeId, address) {
   const src = resolveMapEmbedSrc(placeId, address);
   const hasSlot = MAP_SLOT_RE.test(footerContent);
@@ -169,4 +274,4 @@ function injectMapEmbed(footerContent, placeId, address) {
   return footerContent.slice(0, closeIdx) + buildMapEmbedBlock(src) + '    ' + footerContent.slice(closeIdx);
 }
 
-module.exports = { loadTemplate, extractTokens, isAssetToken, assetFallback, stamp, injectMapEmbed };
+module.exports = { loadTemplate, extractTokens, isAssetToken, isIconToken, assetFallback, stamp, injectMapEmbed, injectPhotoCredit };

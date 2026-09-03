@@ -18,5 +18,11 @@ module.exports = {
     'Brutalist style: 3 hard-bordered quote blocks, one highlighted with a bold accent fill, uppercase attribution.',
     'Minimalist style: quiet stacked list of quotes with a divider between each, no cards or avatars.',
   ],
-  extraInstructions: '',
+  extraInstructions: [
+    'Provide between 3 and 6 testimonials — as many as are realistic for this business, no padding to a fixed count.',
+    'Fill QUOTE_1_TEXT / QUOTE_1_NAME / QUOTE_1_ROLE through QUOTE_N_TEXT / QUOTE_N_NAME / QUOTE_N_ROLE for the N testimonials you write, and leave every remaining QUOTE_ slot (up to QUOTE_6) as an empty string. Unused slots are dropped from the layout automatically.',
+    'Keep the token names exactly as given (QUOTE_<n>_TEXT, QUOTE_<n>_NAME, QUOTE_<n>_ROLE) — do not renumber or rename.',
+    'Each quote is one or two sentences of plausible first-person praise. NAME is a full person name; ROLE is a short descriptor (job title, company, or "Homeowner, Cape Town").',
+    'Use curly quotes for any quotation marks. Do not use em dashes or en dashes.',
+  ].join(' '),
 };

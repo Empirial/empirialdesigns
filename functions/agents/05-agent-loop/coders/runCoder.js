@@ -16,8 +16,9 @@
 // goes into that prompt's variables, not the prompt's own wording.
 const { callAgent, SAMPLING_PROFILES } = require('../../01-model/provider');
 const { extractJson, stripCodeFences, SECTION_FILES } = require('../../shared');
-const { loadTemplate, extractTokens, isAssetToken, stamp, injectMapEmbed } = require('../../04-tool-execution/templates');
+const { loadTemplate, extractTokens, isAssetToken, isIconToken, stamp, injectMapEmbed } = require('../../04-tool-execution/templates');
 const { buildSystemPrompt } = require('../../02-system-prompts/coder');
+const { fetchPhotos, isEnabled: stockPhotosEnabled } = require('../../../integrations/images/stockPhotos');
 
 // Per-style voice note appended to every copywriter call when a site was
 // assigned a named style pack (see agents/shared.js STYLE_WIREFRAME_ID) —
@@ -78,19 +79,18 @@ async function writeContent(apiKey, model, { section, config, contentTokens, goa
   return extractJson(raw, fallback);
 }
 
-// Overrides the LLM's invented QUOTE_1..3 fields with a business's real
-// Google reviews (integrations/google/places.js), when there are enough to
-// fill every slot the testimonials templates use. Requires >= 3 on purpose:
-// a template always has exactly 3 fixed quote slots (no conditional
-// rendering for fewer), so 1-2 real reviews would mean either an awkward
-// partial mix with invented ones or a broken layout — better to keep the
-// existing all-invented behavior until there's enough real material.
-// Deliberately still lets writeContent() run first rather than skipping the
-// LLM call for testimonials — SECTION_HEADING and any other non-quote
-// tokens the template needs still come from it.
+// Overrides the LLM's invented QUOTE_n fields with a business's real Google
+// reviews (integrations/google/places.js). The testimonials templates now
+// render a filtered variable-length list of 3-6 quotes (slots with an empty
+// TEXT drop out), so there's no fixed-slot-count reason to hold real reviews
+// back: fill from QUOTE_1 up with as many as exist (capped at 6), and the
+// copywriter's invented quotes cover any remaining lower... actually higher-
+// numbered slots. A 2-review business gets 2 real + the invented rest, which
+// the filtered render handles cleanly. writeContent() still runs first so
+// SECTION_HEADING and the non-quote tokens are always populated.
 function applyRealReviews(values, realReviews) {
-  if (!Array.isArray(realReviews) || realReviews.length < 3) return values;
-  const picked = realReviews.slice(0, 3);
+  if (!Array.isArray(realReviews) || realReviews.length === 0) return values;
+  const picked = realReviews.slice(0, 6);
   const overridden = { ...values };
   picked.forEach((review, i) => {
     const n = i + 1;
@@ -102,15 +102,77 @@ function applyRealReviews(values, realReviews) {
   return overridden;
 }
 
-async function runCoder(apiKey, model, { section, config, goal, currentContent, manifestContext, wireframeId, isNewLayout, style, realReviews, googlePlaceId, realAddress, businessProfile }) {
+// Fills a template's image tokens ({{HERO_IMAGE_URL}}, {{SERVICE_1_IMAGE_URL}},
+// {{IMAGE_URL}}, …) with real stock photography instead of the grey
+// placehold.co fallback stamp() would otherwise use. Avatar tokens are
+// deliberately excluded — a stock headshot standing in for an invented
+// testimonial's author would be a fabrication; those keep the neutral
+// placeholder. No-op unless UNSPLASH_ACCESS_KEY or PEXELS_API_KEY is set (see
+// integrations/images/stockPhotos.js). Any photographer credits collected land
+// in `credits` for the footer attribution line (Unsplash API terms).
+function isStockPhotoToken(token) {
+  return token.endsWith('_URL') && !token.includes('AVATAR') && !token.endsWith('_CTA_HREF');
+}
+
+// An indexed image slot (IMAGE_3_URL, SERVICE_4_IMAGE_URL) whose sibling copy
+// (ALT / TITLE) came back blank is a slot the template's own .filter() drops —
+// don't spend an API call sourcing a photo for it.
+function slotIsEmpty(token, values) {
+  const m = token.match(/^([A-Z]+_\d+)_(?:IMAGE_)?URL$/);
+  if (!m) return false;
+  const base = m[1];
+  return !String(values[`${base}_ALT`] || values[`${base}_TITLE`] || '').trim();
+}
+
+function photoQueryFor(token, values, section, businessProfile, goal) {
+  const base = token.replace(/_IMAGE_URL$|_URL$/, '');
+  const near = values[`${base}_TITLE`] || values[`${base}_ALT`] || values[`${base}_HEADING`]
+    || values.SECTION_HEADING || values.HEADLINE || '';
+  const biz = (businessProfile && businessProfile.businessType) || '';
+  const q = [String(near).trim(), biz].filter(Boolean).join(' ').trim();
+  return q || `${biz} ${section}`.trim() || String(goal || '').slice(0, 60);
+}
+
+async function applyStockPhotos(templateSource, values, { section, businessProfile, goal, credits }) {
+  if (!stockPhotosEnabled()) return values;
+  const tokens = [...new Set(extractTokens(templateSource))]
+    .filter((t) => isAssetToken(t) && isStockPhotoToken(t) && !values[t] && !slotIsEmpty(t, values));
+  if (tokens.length === 0) return values;
+
+  const results = await Promise.all(tokens.map(async (token) => {
+    const photos = await fetchPhotos({
+      query: photoQueryFor(token, values, section, businessProfile, goal),
+      count: 1,
+      orientation: 'landscape',
+    });
+    return { token, photo: photos[0] };
+  }));
+
+  const out = { ...values };
+  for (const { token, photo } of results) {
+    if (photo && photo.url) {
+      out[token] = photo.url;
+      if (photo.credit) credits.push({ credit: photo.credit, creditUrl: photo.creditUrl, provider: photo.provider });
+    }
+  }
+  return out;
+}
+
+async function runCoder(apiKey, model, { section, config, goal, currentContent, manifestContext, wireframeId, isNewLayout, style, realReviews, googlePlaceId, realAddress, businessProfile, photoCredits }) {
   const filePath = SECTION_FILES[section];
   const templateSource = loadTemplate(section, wireframeId);
-  const contentTokens = extractTokens(templateSource).filter((t) => !isAssetToken(t) && t !== 'COPYRIGHT_YEAR');
+  // Icon tokens ({{*_ICON}}) resolve deterministically from the item title in
+  // templates.js's stamp(), never from the LLM — keep them out of the copy call.
+  const contentTokens = extractTokens(templateSource)
+    .filter((t) => !isAssetToken(t) && !isIconToken(t) && t !== 'COPYRIGHT_YEAR');
 
   let values = await writeContent(apiKey, model, {
     section, config, contentTokens, goal, currentContent, manifestContext, wireframeId, isNewLayout, style, businessProfile,
   });
   if (section === 'testimonials') values = applyRealReviews(values, realReviews);
+  values = await applyStockPhotos(templateSource, values, {
+    section, businessProfile, goal, credits: photoCredits || [],
+  });
 
   let content = stamp(templateSource, section, values);
   // Map embed: footer-only, and only from a real source — a linked Google

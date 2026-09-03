@@ -326,13 +326,18 @@ the original estimate assumed:
 
 ## Resolved since the original draft
 
-- **Model choice:** one shared model (`DEEPSEEK_MODEL`, default `deepseek-chat`)
-  for all 9 calls — no separate cheap/fast model for Request Taker/Goal Setter
-  in v1. Was `OPENROUTER_MODEL` via OpenRouter until this pipeline switched to
-  calling DeepSeek directly — the free OpenRouter model's 50-requests/day
-  account-wide cap (not per-user) made it unworkable beyond solo testing; one
-  full-site rebuild alone is 8 calls. DeepSeek's API is OpenAI-compatible, so
-  only `agents/shared.js`'s `callAgent()` needed to change.
+- **Model choice:** one shared model for every call — no separate cheap/fast
+  model for Goal Setter in v1. Now provider-switchable via `LLM_PROVIDER`
+  (`agents/01-model/provider.js`'s `PROVIDERS` table): `deepseek` (default,
+  `deepseek-chat`) or `huggingface` (default `meta-llama/Llama-3.3-70B-Instruct`
+  via `router.huggingface.co`, for its free-tier / cheaper models). Override
+  the model for either with `LLM_MODEL`. Was `OPENROUTER_MODEL` via OpenRouter
+  first — the free model's 50-requests/day account-wide cap made it unworkable
+  (one full-site rebuild alone is 7 calls). All three APIs share the OpenAI
+  chat-completions shape, so only `provider.js` differs per backend; HF's
+  `json_object` support is unreliable across its upstream providers, so JSON
+  callers there fall back to `shared.js`'s `extractJson` brace-slicer + the
+  "respond with JSON only" prompt text.
 - **Partial failure:** commit what succeeded, surface the rest as a retry
   prompt — implemented as described above.
 - **Wireframe reroll on edit:** don't — reuse the section's existing

@@ -86,14 +86,12 @@ const { runCoder } = require('../05-agent-loop/coders/runCoder');
 const { findCopyTells } = require('./checks');
 const { GOAL_SETTER_CASES, COPY_CASES } = require('./fixtures');
 
-const CODER_CONFIG = {
-  nav: require('../05-agent-loop/coders/nav'),
-  hero: require('../05-agent-loop/coders/hero'),
-  about: require('../05-agent-loop/coders/about'),
-  services: require('../05-agent-loop/coders/services'),
-  testimonials: require('../05-agent-loop/coders/testimonials'),
-  footer: require('../05-agent-loop/coders/footer'),
-};
+// One config module per section id — loaded on demand so a new library
+// section only needs its coders/<id>.js file, no edit here (mirrors
+// manager.js's coderConfig()).
+const CODER_CONFIG = new Proxy({}, {
+  get: (_t, section) => require(`../05-agent-loop/coders/${section}`),
+});
 
 // results[caseName] = true (pass) | false (fail) — fed into the baseline
 // diff report at the end, alongside the existing console PASS/FAIL/ERROR

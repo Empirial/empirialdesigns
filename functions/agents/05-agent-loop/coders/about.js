@@ -17,5 +17,6 @@ module.exports = {
     'Brutalist style: hard-bordered two-column block, uppercase headline, grayscale photo boxed in its own bordered panel.',
     'Minimalist style: quiet single-column text block, no image, generous line-height, medium (not bold) heading weight.',
   ],
-  extraInstructions: '',
+  extraInstructions:
+    'Provide as many stats / milestones / values as are genuinely true for this business, between 2 and 5. Fill the lower-numbered slots and leave the rest blank. Never invent filler milestones to reach a count.',
 };

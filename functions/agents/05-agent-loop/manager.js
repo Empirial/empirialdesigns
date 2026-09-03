@@ -4,17 +4,18 @@
 // create, reused from section_manifest on edit so an unrelated copy tweak
 // doesn't silently reshuffle the layout), dispatches the coders, and merges
 // their results + the new section_manifest.
-const { CONTENT_SECTIONS, LINK_SECTIONS, ALL_SECTIONS, pickWireframeId, buildFileBlock } = require('../shared');
+const { CONTENT_SECTIONS, LINK_SECTIONS, SECTION_LIBRARY, orderSections, pickWireframeId, buildFileBlock } = require('../shared');
 const { runCoder } = require('./coders/runCoder');
 
-const CODER_CONFIG = {
-  nav: require('./coders/nav'),
-  hero: require('./coders/hero'),
-  about: require('./coders/about'),
-  services: require('./coders/services'),
-  testimonials: require('./coders/testimonials'),
-  footer: require('./coders/footer'),
-};
+// One config module per section id (coders/<id>.js: { wireframes, extraInstructions }).
+// Loaded lazily + cached so adding a new library section only means adding its
+// file — no edit here. A missing module is a hard config error (a section id
+// with no coder config should never reach dispatch).
+const _configCache = {};
+function coderConfig(sectionId) {
+  if (!_configCache[sectionId]) _configCache[sectionId] = require(`./coders/${sectionId}`);
+  return _configCache[sectionId];
+}
 
 /**
  * @param {object} opts
@@ -49,7 +50,7 @@ const CODER_CONFIG = {
  * @param {(section: string) => Promise<string>} opts.getFileContent
  * @param {(chunk: string) => void} opts.onProgress
  */
-async function dispatch({ intent, apiKey, model, goalSetter, sectionManifest, style, realReviews, googlePlaceId, realAddress, businessProfile, getFileContent, onProgress }) {
+async function dispatch({ intent, apiKey, model, goalSetter, sectionManifest, style, realReviews, googlePlaceId, realAddress, businessProfile, photoCredits, getFileContent, onProgress }) {
   const files = [];
   const failedSections = [];
   const priorById = new Map((sectionManifest || []).map((m) => [m.id, m]));
@@ -61,10 +62,10 @@ async function dispatch({ intent, apiKey, model, goalSetter, sectionManifest, st
       // Fresh random wireframe for a section that's never existed (or a
       // fresh build); reuse the one already on record for an edit.
       const isNewLayout = intent === 'create' || !priorEntry || !priorEntry.wireframe;
-      const wireframeId = isNewLayout ? pickWireframeId(style) : priorEntry.wireframe;
+      const wireframeId = isNewLayout ? pickWireframeId(style, section) : priorEntry.wireframe;
       const result = await runCoder(apiKey, model, {
         section,
-        config: CODER_CONFIG[section],
+        config: coderConfig(section),
         goal: goalSetter.sectionGoals[section],
         currentContent,
         manifestContext,
@@ -75,6 +76,7 @@ async function dispatch({ intent, apiKey, model, goalSetter, sectionManifest, st
         googlePlaceId,
         realAddress,
         businessProfile,
+        photoCredits,
       });
       files.push({ ...result, wireframeId });
       onProgress(buildFileBlock(result.path, result.content));
@@ -112,8 +114,19 @@ async function dispatch({ intent, apiKey, model, goalSetter, sectionManifest, st
   // successfully-changed sections get their goal text as a v1 approximation
   // of "what this section currently is" (not parsed from real headings),
   // plus whichever wireframe was assigned/reused for them.
+  // Manifest order = the site's real render order (Goal Setter's chosen
+  // section order on create, preserved across edits). orderSections is the
+  // deterministic normalizer — nav first, footer last, known middle order for
+  // the rest — over the union of every section that has a prior entry or was
+  // just (re)written.
   const changedById = new Map(files.map((f) => [f.section, f]));
-  const newSectionManifest = ALL_SECTIONS
+  const chosenOrder = Array.isArray(goalSetter.sections) && goalSetter.sections.length
+    ? goalSetter.sections
+    : [...priorById.keys()];
+  const manifestIds = orderSections([
+    ...new Set([...chosenOrder, ...priorById.keys(), ...changedById.keys()]),
+  ]);
+  const newSectionManifest = manifestIds
     .filter((id) => priorById.has(id) || changedById.has(id))
     .map((id) => {
       if (!changedById.has(id)) return priorById.get(id);

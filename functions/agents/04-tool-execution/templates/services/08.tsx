@@ -1,28 +1,19 @@
-import { Sparkles, ShieldCheck, Zap } from "lucide-react";
+import { Circle } from "lucide-react";
+/* @lucide-icons: SERVICE_2_ICON SERVICE_3_ICON SERVICE_4_ICON SERVICE_5_ICON SERVICE_6_ICON */
 
 export default function Services() {
   const otherServices = [
-    {
-      Icon: Sparkles,
-      title: "{{SERVICE_2_TITLE}}",
-      description: "{{SERVICE_2_DESC}}",
-    },
-    {
-      Icon: ShieldCheck,
-      title: "{{SERVICE_3_TITLE}}",
-      description: "{{SERVICE_3_DESC}}",
-    },
-    {
-      Icon: Zap,
-      title: "{{SERVICE_4_TITLE}}",
-      description: "{{SERVICE_4_DESC}}",
-    },
-  ];
+    { title: "{{SERVICE_2_TITLE}}", description: "{{SERVICE_2_DESC}}", Icon: SERVICE_2_ICON },
+    { title: "{{SERVICE_3_TITLE}}", description: "{{SERVICE_3_DESC}}", Icon: SERVICE_3_ICON },
+    { title: "{{SERVICE_4_TITLE}}", description: "{{SERVICE_4_DESC}}", Icon: SERVICE_4_ICON },
+    { title: "{{SERVICE_5_TITLE}}", description: "{{SERVICE_5_DESC}}", Icon: SERVICE_5_ICON },
+    { title: "{{SERVICE_6_TITLE}}", description: "{{SERVICE_6_DESC}}", Icon: SERVICE_6_ICON },
+  ].filter((s) => s.title && s.title.trim());
 
   return (
     <section className="bg-background py-16 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+        <h2 className="text-center text-3xl font-display font-bold tracking-[-0.02em] text-foreground sm:text-4xl lg:text-5xl">
           {{SECTION_HEADING}}
         </h2>
 
@@ -42,19 +33,21 @@ export default function Services() {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
-          {otherServices.map(({ Icon, title, description }) => (
-            <div
-              key={title}
-              className="flex flex-col items-start rounded-lg border border-border bg-card p-6"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-primary">
-                <Icon className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 sm:gap-8">
+          {otherServices.map(({ title, description, Icon }) => {
+            return (
+              <div
+                key={title}
+                className="flex flex-col items-start rounded-lg border border-border bg-card p-6"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-primary">
+                  <Icon className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
+                </div>
+                <h4 className="mt-4 text-lg font-semibold text-card-foreground">{title}</h4>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
               </div>
-              <h4 className="mt-4 text-lg font-semibold text-card-foreground">{title}</h4>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

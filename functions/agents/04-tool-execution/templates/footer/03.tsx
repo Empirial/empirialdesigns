@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-6 py-12 md:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
           <div>
-            <span className="text-xl font-bold tracking-tight">
+            <span className="text-xl font-display font-bold tracking-[-0.02em]">
               {{COMPANY_NAME}}
             </span>
             <ul className="mt-5 space-y-3">

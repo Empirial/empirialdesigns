@@ -1,43 +1,36 @@
 import { Facebook, Instagram, Twitter, Linkedin, Mail, Phone } from "lucide-react";
 
 export default function Footer() {
+  const socials = [
+    { href: "{{SOCIAL_FACEBOOK_HREF}}", label: "Facebook", Icon: Facebook },
+    { href: "{{SOCIAL_INSTAGRAM_HREF}}", label: "Instagram", Icon: Instagram },
+    { href: "{{SOCIAL_TWITTER_HREF}}", label: "Twitter", Icon: Twitter },
+    { href: "{{SOCIAL_LINKEDIN_HREF}}", label: "LinkedIn", Icon: Linkedin },
+  ].filter((s) => s.href && s.href.trim());
+
   return (
     <footer className="bg-secondary text-secondary-foreground border-t border-border">
       <div className="mx-auto max-w-6xl px-6 py-12 md:py-16">
         <div className="flex flex-col items-center gap-6 border-b border-border pb-10 text-center">
-          <span className="text-xl font-bold tracking-tight">
+          <span className="text-xl font-display font-bold tracking-[-0.02em]">
             {{COMPANY_NAME}}
           </span>
-          <div className="flex items-center gap-4">
-            <a
-              href="#"
-              aria-label="Facebook"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground transition-opacity hover:opacity-80"
-            >
-              <Facebook className="h-5 w-5" aria-hidden="true" />
-            </a>
-            <a
-              href="#"
-              aria-label="Instagram"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground transition-opacity hover:opacity-80"
-            >
-              <Instagram className="h-5 w-5" aria-hidden="true" />
-            </a>
-            <a
-              href="#"
-              aria-label="Twitter"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground transition-opacity hover:opacity-80"
-            >
-              <Twitter className="h-5 w-5" aria-hidden="true" />
-            </a>
-            <a
-              href="#"
-              aria-label="LinkedIn"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground transition-opacity hover:opacity-80"
-            >
-              <Linkedin className="h-5 w-5" aria-hidden="true" />
-            </a>
-          </div>
+          {socials.length > 0 && (
+            <div className="flex items-center gap-4">
+              {socials.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-10 pt-10 sm:grid-cols-2">

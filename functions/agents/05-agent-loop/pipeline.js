@@ -38,7 +38,8 @@ const manager = require('./manager');
 const { answerStatusQuery } = require('./statusAssistant');
 const fileEditor = require('./fileEditor');
 const { buildInitialProfile, mergeProfileUpdates } = require('../06-memory-context/businessProfile');
-const { SECTION_FILES, CONTENT_SECTIONS, LINK_SECTIONS, ALL_SECTIONS, DEFAULT_PALETTE, buildIndexCssFile, buildFileBlock, partitionByOwnership } = require('../shared');
+const { SECTION_FILES, CONTENT_SECTIONS, LINK_SECTIONS, ALL_SECTIONS, DEFAULT_PALETTE, buildIndexCssFile, buildAppFile, buildFileBlock, partitionByOwnership, resolveFontPairing } = require('../shared');
+const { injectPhotoCredit } = require('../04-tool-execution/templates');
 
 // The one write-ownership manifest for this turn — see shared.js's
 // partitionByOwnership. Section Coders (manager.js) always own exactly
@@ -114,7 +115,7 @@ const RESERVED_SECTION_PATHS = Object.values(SECTION_FILES);
  * @param {(chunk: string) => void} [opts.onProgress] - called with plain
  *   text or `<file>` block chunks as they become available, in order.
  */
-async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, priorStyle, priorPalette, priorBusinessProfile, realReviews, googlePlaceId, getFileContent, listProjectFiles, getProjectFileContent, statusSnapshot, statusToolCtx, onProgress = () => {} }) {
+async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, priorStyle, priorPalette, priorFontPairing, priorBusinessProfile, realReviews, googlePlaceId, getFileContent, listProjectFiles, getProjectFileContent, statusSnapshot, statusToolCtx, onProgress = () => {} }) {
   const goals = await goalSetter.run(apiKey, model, { intent, rawInput, sectionManifest, businessProfile: priorBusinessProfile });
   const style = intent === 'create' ? goals.style : (priorStyle || 'default');
   // Business profile: built fresh from Goal Setter's own create-time
@@ -133,13 +134,23 @@ async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, p
   // lands in the repo, not just in Firestore's `style`/`palette` bookkeeping.
   const recolor = intent === 'edit' && goals.recolor;
   const palette = intent === 'create' || recolor ? goals.palette : (priorPalette || DEFAULT_PALETTE);
+  // Font pairing: same lock-once-carry-forward rule as style/palette. An edit
+  // keeps the repo's pairing UNLESS Goal Setter flagged it as an explicit
+  // request to change the site's fonts/typography (`refont`, mirrors
+  // `recolor`) — in which case the freshly-inferred pairing wins and, like a
+  // recolor, a real src/index.css block is emitted below so the change lands
+  // in the repo (the pipeline otherwise only ever touches section files).
+  const refont = intent === 'edit' && goals.refont;
+  const fontPairing = intent === 'create' || refont
+    ? resolveFontPairing(goals.fontPairing)
+    : resolveFontPairing(priorFontPairing);
 
   // A pure recolor ("make it more blue", nothing else) or a pure file_fix
   // (a bug report that names no section) has no affected sections and would
   // otherwise hit the no-op/clarification path below — both are real work
   // even with zero section changes, so they must bypass that early return.
   const fileFix = intent === 'edit' && goals.fileFix && listProjectFiles && getProjectFileContent;
-  if (intent === 'edit' && goals.affectedSections.length === 0 && !recolor && !fileFix) {
+  if (intent === 'edit' && goals.affectedSections.length === 0 && !recolor && !refont && !fileFix) {
     // Status query: real data, not a guess — Goal Setter's own `summary` is
     // deliberately just a holding line here ("Let me check that."), never
     // trusted as the actual answer (see its system prompt). Route to the
@@ -158,8 +169,10 @@ async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, p
       needsClarification: goals.statusQuery ? null : summary,
       style,
       palette,
+      fontPairing,
       businessProfile,
       recolored: false,
+      refonted: false,
     };
   }
 
@@ -169,6 +182,9 @@ async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, p
   let failedSections = [];
   let newSectionManifest = sectionManifest || [];
   let fileFixSummary = null;
+  // Photographer credits collected across every section that resolved a stock
+  // photo this turn — folded into the footer once, after all coders finish.
+  const photoCredits = [];
 
   // Section Coders and the File Editor agent touch disjoint files (the File
   // Editor is barred from ever writing one of the 6 section paths — see
@@ -190,6 +206,7 @@ async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, p
         googlePlaceId,
         realAddress: goals.realAddress,
         businessProfile,
+        photoCredits,
         getFileContent,
         onProgress,
       }).then((result) => {
@@ -238,8 +255,35 @@ async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, p
 
   await Promise.all(tasks);
 
-  if (recolor) {
-    const cssContent = buildIndexCssFile(palette);
+  // Fold the turn's stock-photo credits into the footer file, if it was
+  // (re)written this turn and any photos were actually resolved.
+  if (photoCredits.length > 0) {
+    const footerPath = SECTION_FILES.footer;
+    const footerFile = files.find((f) => f.path === footerPath);
+    if (footerFile) footerFile.content = injectPhotoCredit(footerFile.content, photoCredits);
+  }
+
+  // src/App.tsx is generated from the section manifest (imports + render order).
+  // Emit a fresh one whenever the section SET or ORDER changed vs. what the repo
+  // had — always true on a create, and on an edit that added/removed/reordered a
+  // section. Same mechanism as the recolor/refont src/index.css emit: the
+  // pipeline normally only touches section component files, this is the one
+  // shell file it owns when the shape of the page itself changes.
+  const priorOrderKey = (sectionManifest || []).map((m) => m.id).join(',');
+  const newOrderKey = newSectionManifest.map((m) => m.id).join(',');
+  const sectionsChanged = intent === 'create' || priorOrderKey !== newOrderKey;
+  if (sectionsChanged && newSectionManifest.length > 0) {
+    const appContent = buildAppFile(newSectionManifest.map((m) => m.id));
+    files.push({ section: null, path: 'src/App.tsx', content: appContent });
+    onProgress(buildFileBlock('src/App.tsx', appContent));
+  }
+
+  // A recolor or a refont both rebuild src/index.css — buildIndexCssFile owns
+  // the palette vars AND the font @import / --font-* vars, so either kind of
+  // change re-emits the whole file (with both current values, so a refont
+  // doesn't drop the locked-in palette and vice versa).
+  if (recolor || refont) {
+    const cssContent = buildIndexCssFile(palette, fontPairing);
     files.push({ section: null, path: 'src/index.css', content: cssContent });
     onProgress(buildFileBlock('src/index.css', cssContent));
   }
@@ -253,13 +297,17 @@ async function runPipeline({ intent, rawInput, apiKey, model, sectionManifest, p
     // one-liner) rather than overwriting it.
     summary: fileFixSummary ? `${goals.summary}\n\n${fileFixSummary}` : goals.summary,
     affectedSections: goals.affectedSections,
+    sections: newSectionManifest.map((m) => m.id),
+    sectionsChanged,
     files,
     failedSections,
     newSectionManifest,
     style,
     palette,
+    fontPairing,
     businessProfile,
     recolored: recolor,
+    refonted: refont,
   };
 }
 

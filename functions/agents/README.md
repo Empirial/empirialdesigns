@@ -18,9 +18,12 @@ where its real implementation lives.
 [`01-model/provider.js`](./01-model/provider.js)
 
 The one place that knows which LLM backend the pipeline talks to: the
-DeepSeek endpoint, the actual `fetch` call, and the two sampling profiles
-(`decision` for Goal Setter, `copy` for the Coders). Every agent calls
-`callAgent()` from here — nothing else touches `fetch`/the API URl directly.
+`PROVIDERS` table (DeepSeek by default, Hugging Face's router when
+`LLM_PROVIDER=huggingface`), the actual `fetch` call with retry/backoff, and
+the two sampling profiles (`decision` for Goal Setter, `copy` for the
+Coders). Every agent calls `callAgent()`/`callAgentWithTools()` from here —
+nothing else touches `fetch`/the API URL directly. `index.js` resolves the
+active key + model via `getActiveModelConfig()`.
 Swapping providers means editing only this file.
 
 ## 2 — System prompts

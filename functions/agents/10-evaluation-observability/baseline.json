@@ -16,5 +16,10 @@
   "copy: services": true,
   "copy: testimonials": true,
   "copy: nav": true,
-  "copy: footer": true
+  "copy: footer": true,
+  "copy: pricing": true,
+  "copy: faq": true,
+  "copy: steps": true,
+  "copy: gallery": true,
+  "copy: cta": true
 }

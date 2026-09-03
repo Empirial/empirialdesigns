@@ -5,7 +5,7 @@ export default function Hero() {
         <span className="mb-4 text-sm font-medium uppercase tracking-wide text-muted-foreground">
           {{EYEBROW}}
         </span>
-        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="text-4xl font-display font-bold tracking-[-0.02em] text-foreground sm:text-5xl lg:text-6xl">
           {{HEADLINE}}
         </h1>
         <p className="mt-6 text-lg text-muted-foreground sm:text-xl">
