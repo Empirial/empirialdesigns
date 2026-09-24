@@ -1,6 +1,44 @@
 const functions = require("firebase-functions");
 const admin = require("firebase-admin");
-const cors = require("cors")({ origin: true });
+// Locked to known hosting/dev origins (was `origin: true`, reflecting any
+// caller — see docs/MVP_REVIEW_2026-08-14.md's CORS finding). Every function
+// below still verifies a Firebase ID token regardless, so this is
+// defense-in-depth, not the only gate. localhost:8080 is Vite's dev server
+// port (vite.config.ts) — the client calls these functions directly against
+// the deployed project during `npm run dev`, not just in production.
+const ALLOWED_ORIGINS = [
+  "https://empirialdesigns.web.app",
+  "https://empirialdesigns.firebaseapp.com",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080",
+];
+const corsMiddleware = require("cors")({
+  origin: (origin, callback) => {
+    // Non-browser/same-origin callers (curl, server-to-server) send no
+    // Origin header at all — let those through; the bearer-token check in
+    // every handler below is what actually gates them.
+    if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
+    callback(new Error("Not allowed by CORS"));
+  },
+});
+// Every call site below does `cors(req, res, async () => {...})` with a
+// zero-arg handler. The raw `cors` package calls its `next` callback with an
+// Error as the first argument on a rejected origin (corsMiddleware's
+// `next(err2)`) instead of stopping the chain itself — it relies on an
+// Express app's error-handling middleware to catch that, which doesn't exist
+// in this bare onRequest usage. A zero-arg `async () => {}` silently drops
+// that argument and runs anyway, so a disallowed origin reached every
+// handler exactly like an allowed one. This wrapper is the one place that
+// actually enforces the rejection.
+function cors(req, res, handler) {
+  corsMiddleware(req, res, (err) => {
+    if (err) {
+      res.status(403).json({ error: "Not allowed by CORS" });
+      return;
+    }
+    handler();
+  });
+}
 const fetch = require("node-fetch");
 // postcss/tailwindcss/autoprefixer are required lazily, inside
 // compileTailwindCss() — not here at module scope. Firebase's deploy-time
@@ -15,7 +53,8 @@ const fetch = require("node-fetch");
 // pipeline.js itself is cheap to load (no heavy transitive deps beyond
 // node-fetch, already required above), so it's safe to require eagerly.
 const { runPipeline, SECTION_FILES } = require("./agents/05-agent-loop/pipeline");
-const { getActiveModelConfig } = require("./agents/01-model/provider");
+const { getActiveModelConfig, setTokenBudget, clearTokenBudget } = require("./agents/01-model/provider");
+const { createTokenBudget } = require("./agents/01-model/tokenBudget");
 const { buildIndexCssFile, clampHue, clampSaturation, partitionByOwnership } = require("./agents/shared");
 const { buildRepoStatusSnapshot } = require("./agents/06-memory-context/repoStatus");
 // Cheap to require eagerly, same as pipeline.js above — preview.js's own
@@ -893,6 +932,13 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
       // footer), enforced inside goalSetter regardless of what the model
       // returns. getFileContent is a fresh-build no-op — a create never has
       // prior content for a coder to revise.
+      // Per-run token ceiling — a circuit breaker against runaway spend, not
+      // a normal-usage budget (a real build uses well under 10% of this —
+      // see agents/01-model/tokenBudget.js). Cleared in the outer finally
+      // below regardless of how this request ends.
+      const tokenBudget = createTokenBudget();
+      setTokenBudget(tokenBudget);
+
       const pipelineResult = await runPipeline({
         intent: 'create',
         rawInput: prompt,
@@ -902,6 +948,7 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
         googlePlaceId,
         getFileContent: async () => 'none — new file',
       });
+      console.log('[token-usage] createWebsite', tokenBudget.summary({ userId, repoName }));
 
       // Step 6: Assemble files — static config (BASE_FILES) + the
       // deterministic app shell (getShellFiles: package.json, index.html,
@@ -1084,6 +1131,8 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
     } catch (error) {
       console.error('Error in createWebsite:', error);
       return res.status(500).json({ error: error.message });
+    } finally {
+      clearTokenBudget();
     }
   });
 });
@@ -1278,6 +1327,14 @@ exports.aiChat = functions.https.onRequest((req, res) => {
         return fetchSectionContentFromGitHub(repoOwner, repoName, path, GITHUB_TOKEN);
       };
 
+      // Same per-run circuit breaker as createWebsite — see
+      // agents/01-model/tokenBudget.js. An edit's own usage is normally a
+      // small fraction of a fresh build's (1 Goal Setter call + 1-2 affected
+      // Coders), so this ceiling exists for the same runaway-case reason,
+      // not because edits are expected to approach it.
+      const tokenBudget = createTokenBudget();
+      setTokenBudget(tokenBudget);
+
       const pipelineResult = await runPipeline({
         intent: 'edit',
         rawInput,
@@ -1297,6 +1354,7 @@ exports.aiChat = functions.https.onRequest((req, res) => {
         statusToolCtx,
         onProgress: sendChunk,
       });
+      console.log('[token-usage] aiChat', tokenBudget.summary({ userId, repoId }));
 
       // Outermost write-ownership check, right before anything actually
       // commits to Firestore/GitHub — see agents/shared.js's
@@ -1440,6 +1498,8 @@ exports.aiChat = functions.https.onRequest((req, res) => {
       } else {
         res.status(500).json({ error: error.message });
       }
+    } finally {
+      clearTokenBudget();
     }
   });
 });

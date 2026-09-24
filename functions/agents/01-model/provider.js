@@ -17,6 +17,7 @@ const fetch = require('node-fetch');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { TokenBudgetExceededError } = require('./tokenBudget');
 
 // Each entry is a full recipe for talking to one backend. `jsonMode`/`tools`
 // are capability flags, not preferences: when false, callAgent/
@@ -91,6 +92,29 @@ let evalRecordingsDir = null;
 function setEvalMode(mode, recordingsDir) {
   evalMode = mode;
   evalRecordingsDir = recordingsDir;
+}
+
+// Per-run token budget (see ./tokenBudget.js) — same "set once per request,
+// read from every callAgent/callAgentWithTools call site" shape as evalMode
+// above, for the same reason: threading a budget object through every
+// function signature between index.js and this file (goalSetter.run,
+// manager.dispatch, runCoder, writeContent, fileEditor.run,
+// answerStatusQuery) for a cross-cutting concern none of those layers
+// otherwise need to know about would touch six files for no real benefit.
+// Safe as module state because these are Cloud Functions v1 (functions.
+// runWith/onRequest) — each instance handles one request at a time, never
+// concurrent ones — so there's no risk of two requests' budgets colliding.
+// index.js's createWebsite/aiChat handlers set this before calling
+// runPipeline and clear it in a finally block so a warm instance never
+// carries a stale budget into its next, unrelated request.
+let activeBudget = null;
+
+function setTokenBudget(budget) {
+  activeBudget = budget;
+}
+
+function clearTokenBudget() {
+  activeBudget = null;
 }
 
 // The recording key is a hash of exactly what was sent, not a fixture name —
@@ -187,6 +211,7 @@ async function fetchWithRetry(url, init, label) {
 // every JSON caller already prints "Respond with JSON only" in its prompt,
 // which is what actually carries the contract there.
 async function callAgent(apiKey, model, systemPrompt, userContent, sampling = SAMPLING_PROFILES.decision, jsonMode = false) {
+  if (activeBudget && activeBudget.isExceeded()) throw new TokenBudgetExceededError(activeBudget);
   const p = activeProvider();
   const wantsJsonFormat = jsonMode && p.jsonMode;
   const responseFormat = wantsJsonFormat ? { type: 'json_object' } : undefined;
@@ -214,6 +239,7 @@ async function callAgent(apiKey, model, systemPrompt, userContent, sampling = SA
   }, `Agent call (${p.name})`);
 
   const data = await res.json();
+  if (activeBudget) activeBudget.record(data.usage);
   const content = data.choices?.[0]?.message?.content;
   if (!content) throw new Error('Agent call returned no content');
   if (evalMode === 'record') writeRecording(key, { systemPrompt, userContent }, content);
@@ -230,6 +256,7 @@ async function callAgent(apiKey, model, systemPrompt, userContent, sampling = SA
 // other agent (Goal Setter, the Coders) has a fixed one-shot JSON contract
 // and has no use for a tool loop, so they stay on the simpler callAgent.
 async function callAgentWithTools(apiKey, model, messages, { tools, sampling = SAMPLING_PROFILES.decision } = {}) {
+  if (activeBudget && activeBudget.isExceeded()) throw new TokenBudgetExceededError(activeBudget);
   const p = activeProvider();
   const wireTools = p.tools ? tools : undefined;
   // Keyed on the whole transcript (not just the latest message) — a
@@ -257,10 +284,14 @@ async function callAgentWithTools(apiKey, model, messages, { tools, sampling = S
   }, `Agent call (${p.name})`);
 
   const data = await res.json();
+  if (activeBudget) activeBudget.record(data.usage);
   const message = data.choices?.[0]?.message;
   if (!message) throw new Error('Agent call returned no message');
   if (evalMode === 'record') writeRecording(key, { messages }, message);
   return message;
 }
 
-module.exports = { callAgent, callAgentWithTools, setEvalMode, getActiveModelConfig, SAMPLING_PROFILES, PROVIDERS };
+module.exports = {
+  callAgent, callAgentWithTools, setEvalMode, getActiveModelConfig, SAMPLING_PROFILES, PROVIDERS,
+  setTokenBudget, clearTokenBudget,
+};
