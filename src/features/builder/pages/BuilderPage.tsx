@@ -18,6 +18,7 @@ import {
   hydrateRepoFilesFromGithubIfEmpty,
   renameRepo,
   type ChatMessage,
+  type IntakeQuestion,
   type Repo,
   type SandpackFiles,
 } from '@/features/repositories/lib/repos.service';
@@ -34,6 +35,11 @@ import ThemeButton from '../components/ThemeButton';
 import WorkspaceTabs, { type WorkspaceView } from '../components/WorkspaceTabs';
 import DocumentWorkspace from '../components/DocumentWorkspace';
 import SyncStatusBadge from '../components/SyncStatusBadge';
+
+// Handoff key written by src/features/platform/pages/Platform.tsx's Home
+// intake flow (see its own PENDING_INTAKE_KEY comment) — consumed once here,
+// right below.
+const PENDING_INTAKE_KEY = 'empirial_pending_intake';
 
 // repoId is passed in by Platform.tsx when opening an existing project
 // (/dashboard/editor/:repoId, /dashboard/preview/:repoId). When it's absent
@@ -132,9 +138,28 @@ export default function BuilderPage({ repoId: repoIdProp }: { repoId?: string } 
 
           const idToken = await user.getIdToken();
           const promptUsed = originalPrompt || (mode === 'Document' ? 'Untitled document' : 'Untitled project');
+
+          // Consume-once handoff from Platform.tsx's Home intake flow —
+          // cleared immediately regardless of whether it parses, so a later
+          // fresh create (a different project entirely) never accidentally
+          // inherits stale answers meant for this one.
+          let intake: { questions: IntakeQuestion[]; answers: Record<string, string> } | undefined;
+          const pendingIntakeRaw = localStorage.getItem(PENDING_INTAKE_KEY);
+          if (pendingIntakeRaw) {
+            localStorage.removeItem(PENDING_INTAKE_KEY);
+            try {
+              const parsed = JSON.parse(pendingIntakeRaw);
+              if (parsed && Array.isArray(parsed.questions) && parsed.answers && typeof parsed.answers === 'object') {
+                intake = parsed;
+              }
+            } catch (parseError) {
+              console.error('Failed to parse pending intake answers:', parseError);
+            }
+          }
+
           const newRepoId = mode === 'Document'
             ? await generateDocumentFromPrompt(user.uid, idToken, promptUsed)
-            : await createWebsiteFromPrompt(user.uid, idToken, promptUsed);
+            : await createWebsiteFromPrompt(user.uid, idToken, promptUsed, intake);
           const [newRepo, newFiles] = await Promise.all([getRepo(newRepoId), getRepoFiles(newRepoId)]);
 
           // Seed the real chat transcript with the founding prompt *before*

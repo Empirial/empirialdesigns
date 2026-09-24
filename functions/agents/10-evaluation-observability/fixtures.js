@@ -169,4 +169,31 @@ const COPY_CASES = [
   },
 ];
 
-module.exports = { GOAL_SETTER_CASES, COPY_CASES };
+// INTAKE_CASES — run through agents/05-agent-loop/intake.js's run(). One
+// thin prompt (expect needsQuestions: true, 2-4 well-formed questions) and
+// one already-detailed prompt (expect needsQuestions: false, no LLM call
+// even attempted — see intake.js's looksThin() gate) — the two branches
+// that actually matter: "did we ask when we should have" and "did we stay
+// quiet when the prompt already said enough."
+function isValidQuestionSet(questions) {
+  return Array.isArray(questions) && questions.length >= 2 && questions.length <= 4
+    && questions.every((q) => q && typeof q.id === 'string' && typeof q.question === 'string'
+      && ['businessType', 'audience', 'toneKeywords', 'keyFactsAdd', 'sections'].includes(q.target)
+      && Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 5
+      && q.options.every((o) => o && typeof o.id === 'string' && typeof o.label === 'string' && typeof o.value === 'string'));
+}
+
+const INTAKE_CASES = [
+  {
+    name: 'thin prompt gets clarifying questions',
+    rawInput: 'build me a website',
+    expect: (r) => r.needsQuestions === true && isValidQuestionSet(r.questions),
+  },
+  {
+    name: 'detailed prompt needs no questions',
+    rawInput: "Build a website for Miller's Bakery, a small neighborhood bakery in Portland known for sourdough and morning pastries, warm and casual tone.",
+    expect: (r) => r.needsQuestions === false && Array.isArray(r.questions) && r.questions.length === 0,
+  },
+];
+
+module.exports = { GOAL_SETTER_CASES, COPY_CASES, INTAKE_CASES };

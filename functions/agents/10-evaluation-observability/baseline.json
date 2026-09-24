@@ -21,5 +21,7 @@
   "copy: faq": true,
   "copy: steps": true,
   "copy: gallery": true,
-  "copy: cta": true
+  "copy: cta": true,
+  "intake: thin prompt gets clarifying questions": true,
+  "intake: detailed prompt needs no questions": true
 }

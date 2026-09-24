@@ -28,13 +28,28 @@ Swapping providers means editing only this file.
 
 ## 2 — System prompts
 [`02-system-prompts/goalSetter.js`](./02-system-prompts/goalSetter.js),
-[`02-system-prompts/coder.js`](./02-system-prompts/coder.js)
+[`02-system-prompts/coder.js`](./02-system-prompts/coder.js),
+[`02-system-prompts/intake.js`](./02-system-prompts/intake.js),
+[`02-system-prompts/persona.js`](./02-system-prompts/persona.js)
 
 The actual identity/rules text sent with every call, separated from the
 orchestration code that calls it. Edit these to change what the model is
 told to do — the dependency rules, the affected-sections logic, the
 copywriter persona, the response JSON shape — without touching how the
 response gets parsed or dispatched.
+
+`persona.js` is a shared constant (name + voice), not a prompt builder of its
+own — imported by every prompt file whose output reaches the user as literal
+chat text (`goalSetter.js`'s `"summary"` field, `intake.js`'s question/option
+copy), so the assistant's identity lives in exactly one place. `intake.js` is
+the pre-build clarifying-questions agent: given a "create" prompt, it decides
+(same use-your-judgement posture as Goal Setter's own section picks) whether
+the prompt is too thin to build a good site from, and if so writes 2-4
+short single-select questions — see
+[`05-agent-loop/intake.js`](./05-agent-loop/intake.js) below for the call,
+the cheap deterministic thin/detailed pre-filter, and how answers get folded
+into `rawInput` and overlaid onto `business_profile`
+(`exports.getIntakeQuestions` and `createWebsite` in `../index.js`).
 
 ## 3 — Tool definitions
 [`03-tool-definitions/statusTools.js`](./03-tool-definitions/statusTools.js)
@@ -115,6 +130,17 @@ both a fresh build (`intent: 'create'`) and a chat edit (`intent: 'edit'`) —
 they're the same loop, not two different code paths; see `pipeline.js`'s own
 comment for why that unification matters (it's also what makes edits sync to
 GitHub the same way creates do — see `functions/index.js`'s `aiChat`).
+
+[`05-agent-loop/intake.js`](./05-agent-loop/intake.js) is a sibling to
+`goalSetter.js`, not part of `runPipeline()` itself — it's called separately,
+before a fresh build starts, by its own Cloud Function
+(`exports.getIntakeQuestions` in `../index.js`). Its two pure exports
+(`buildIntakeContextText`, `mapIntakeAnswersToProfileSeed`) are what let the
+rest of the pipeline stay untouched: answers get folded into `rawInput` as
+plain text before `runPipeline()` ever runs (same channel any other message
+already flows through), and mapped into `businessProfile.js`'s
+`mergeProfileUpdates()` `updates` shape after — `pipeline.js`, `goalSetter.js`,
+`manager.js`, and `businessProfile.js` needed zero code changes for this.
 
 ## 6 — Memory and context management
 [`06-memory-context/repoStatus.js`](./06-memory-context/repoStatus.js)

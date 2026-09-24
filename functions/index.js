@@ -55,6 +55,11 @@ const fetch = require("node-fetch");
 const { runPipeline, SECTION_FILES } = require("./agents/05-agent-loop/pipeline");
 const { getActiveModelConfig, setTokenBudget, clearTokenBudget } = require("./agents/01-model/provider");
 const { createTokenBudget } = require("./agents/01-model/tokenBudget");
+// Intake (layer 2/5 split, same shape as goalSetter) — the pre-build
+// clarifying-questions agent. Cheap to require eagerly, same reasoning as
+// pipeline.js above (no heavy transitive deps beyond node-fetch).
+const intake = require("./agents/05-agent-loop/intake");
+const { mergeProfileUpdates } = require("./agents/06-memory-context/businessProfile");
 const { buildIndexCssFile, clampHue, clampSaturation, partitionByOwnership } = require("./agents/shared");
 const { buildRepoStatusSnapshot } = require("./agents/06-memory-context/repoStatus");
 // Cheap to require eagerly, same as pipeline.js above — preview.js's own
@@ -558,6 +563,7 @@ async function checkRateLimit(uid, action, { max, windowMs }) {
 // against real usage yet — revisit once there's traffic to look at.
 const RATE_LIMITS = {
   createWebsite: { max: 5, windowMs: 60 * 60 * 1000 },        // 5 new sites/hour
+  getIntakeQuestions: { max: 20, windowMs: 60 * 60 * 1000 },   // generous — a cheap, often-skipped pre-build check
   aiChat: { max: 30, windowMs: 60 * 60 * 1000 },               // 30 edits/hour
   generateImage: { max: 15, windowMs: 24 * 60 * 60 * 1000 },   // 15 images/day (on top of the 5-per-project cap)
   textToSpeech: { max: 40, windowMs: 24 * 60 * 60 * 1000 },    // 40 speaker-button plays/day per user
@@ -815,6 +821,62 @@ exports.salesAssistant = functions.runWith({ timeoutSeconds: 60, memory: '256MB'
 // memory/timeoutSeconds bumped from the 256MB/60s defaults — Step 9 below
 // now launches headless Chromium (preview.js) on top of everything else
 // this already does (DeepSeek pipeline calls + GitHub API round trips).
+// Pre-build clarifying questions — a cheap, optional check the frontend hits
+// before navigating into createWebsite. Same auth/CORS/rate-limit shape as
+// every other handler in this file. Never blocks a build: the frontend skips
+// straight to createWebsite on any error, and intake.run() itself always
+// falls back to { needsQuestions: false, questions: [] } rather than
+// throwing on a malformed model response (see agents/05-agent-loop/intake.js).
+exports.getIntakeQuestions = functions.https.onRequest((req, res) => {
+  cors(req, res, async () => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    const token = authHeader.split('Bearer ')[1];
+
+    let decodedToken;
+    try {
+      decodedToken = await admin.auth().verifyIdToken(token);
+    } catch (e) {
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+    const userId = decodedToken.uid;
+
+    const rateLimit = await checkRateLimit(userId, 'getIntakeQuestions', RATE_LIMITS.getIntakeQuestions);
+    if (!rateLimit.allowed) return rateLimitResponse(res, rateLimit.retryAfterMs);
+
+    const { prompt } = req.body;
+    if (typeof prompt !== 'string' || !prompt.trim()) {
+      return res.status(400).json({ error: 'A prompt is required' });
+    }
+
+    const { apiKey: LLM_API_KEY, model: LLM_MODEL } = getActiveModelConfig();
+    if (!LLM_API_KEY) {
+      return res.status(500).json({ error: 'Server configuration error: missing LLM API key' });
+    }
+
+    // Same per-run circuit breaker as createWebsite/aiChat (see
+    // agents/01-model/tokenBudget.js) — one LLM call at most, well under the
+    // ceiling, but kept consistent so no call path bypasses it.
+    const tokenBudget = createTokenBudget();
+    setTokenBudget(tokenBudget);
+    try {
+      const result = await intake.run(LLM_API_KEY, LLM_MODEL, { rawInput: prompt });
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error('Error in getIntakeQuestions:', error);
+      // Never a hard failure the frontend has to handle specially — same
+      // fallback shape intake.run() itself returns on a malformed model
+      // response, so the caller's logic is identical either way: no
+      // questions, proceed straight to createWebsite.
+      return res.status(200).json({ needsQuestions: false, questions: [] });
+    } finally {
+      clearTokenBudget();
+    }
+  });
+});
+
 exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }).https.onRequest((req, res) => {
   cors(req, res, async () => {
     // 1. Validate Auth (Bearer Token)
@@ -837,7 +899,7 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
     if (!rateLimit.allowed) return rateLimitResponse(res, rateLimit.retryAfterMs);
 
     // 2. Parse Request
-    const { prompt, repoName: providedRepoName, companyName, googlePlaceId } = req.body;
+    const { prompt, repoName: providedRepoName, companyName, googlePlaceId, intakeAnswers, intakeQuestions } = req.body;
 
     // 3. Environment Variables. The LLM backend (key + model + endpoint) is
     // resolved by LLM_PROVIDER via agents/01-model/provider.js — DeepSeek by
@@ -939,9 +1001,19 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
       const tokenBudget = createTokenBudget();
       setTokenBudget(tokenBudget);
 
+      // Clarifying-question answers (see exports.getIntakeQuestions above)
+      // are folded straight into rawInput as plain text, the exact same
+      // channel a normal chat message already flows through — Goal Setter
+      // needs no new code path to read them. Absent on the common path
+      // (questions skipped, or the prompt was already detailed enough to
+      // never trigger them), in which case augmentedPrompt === prompt and
+      // behavior is identical to before this feature existed.
+      const intakeContext = intake.buildIntakeContextText(intakeQuestions, intakeAnswers);
+      const augmentedPrompt = intakeContext ? `${prompt}\n\n${intakeContext}` : prompt;
+
       const pipelineResult = await runPipeline({
         intent: 'create',
-        rawInput: prompt,
+        rawInput: augmentedPrompt,
         apiKey: LLM_API_KEY,
         model: LLM_MODEL,
         realReviews,
@@ -949,6 +1021,18 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
         getFileContent: async () => 'none — new file',
       });
       console.log('[token-usage] createWebsite', tokenBudget.summary({ userId, repoName }));
+
+      // Overlay the user's literal MCQ picks onto Goal Setter's own free-text
+      // inference of the same augmented prompt — same "a deterministic net
+      // backs up the model for something explicit the user picked" reasoning
+      // as goalSetter.js's recolor/refont/MAP_KEYWORDS nets: an answer the
+      // user actually clicked must never be silently lost to the model's own
+      // re-reading of it. mergeProfileUpdates is the same, already-sanctioned
+      // merge function businessProfile.js exposes for exactly this shape —
+      // no new profile-mutation path.
+      const businessProfile = (intakeAnswers && intakeQuestions)
+        ? mergeProfileUpdates(pipelineResult.businessProfile, intake.mapIntakeAnswersToProfileSeed(intakeQuestions, intakeAnswers))
+        : pipelineResult.businessProfile;
 
       // Step 6: Assemble files — static config (BASE_FILES) + the
       // deterministic app shell (getShellFiles: package.json, index.html,
@@ -1099,9 +1183,11 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
         font_pairing: pipelineResult.fontPairing,
         // Persistent business-context doc (agents/06-memory-context/
         // businessProfile.js) — built once here from Goal Setter's own
-        // create-time inference, read back and carried forward on every
-        // aiChat edit below so tone/facts don't reset to "unknown" each turn.
-        business_profile: pipelineResult.businessProfile,
+        // create-time inference, then overlaid with the user's own intake
+        // answers (if any — see the mergeProfileUpdates call above), read
+        // back and carried forward on every aiChat edit below so tone/facts
+        // don't reset to "unknown" each turn.
+        business_profile: businessProfile,
         google_place_id: googlePlaceId || null,
         seo_manifest: seoManifest,
         seo_status: 'GENERATED',

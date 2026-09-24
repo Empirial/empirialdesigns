@@ -41,6 +41,21 @@ export interface DocumentContent {
   sections: { heading: string; body: string }[];
 }
 
+// Pre-build clarifying questions — see functions/agents/05-agent-loop/intake.js
+// for the exact shape this mirrors (option `id` is what gets sent back as the
+// answer; `label` is what's shown, `value` is the stored/prose-context text).
+export interface IntakeQuestionOption {
+  id: string;
+  label: string;
+  value: string;
+}
+export interface IntakeQuestion {
+  id: string;
+  target: 'businessType' | 'audience' | 'toneKeywords' | 'keyFactsAdd' | 'sections';
+  question: string;
+  options: IntakeQuestionOption[];
+}
+
 export interface Repo {
   id: string;
   user_id: string;
@@ -518,11 +533,21 @@ export async function createRepoFromPrompt(userId: string, prompt: string): Prom
  * was, not called from the UI anymore. Can take a while (full generation +
  * one GitHub API call per file), matching createWebsite's own 300s timeout.
  */
-export async function createWebsiteFromPrompt(userId: string, idToken: string, prompt: string): Promise<string> {
+export async function createWebsiteFromPrompt(
+  userId: string,
+  idToken: string,
+  prompt: string,
+  intake?: { questions: IntakeQuestion[]; answers: Record<string, string> }
+): Promise<string> {
   const response = await fetch(`${FIREBASE_FUNCTION_URL}/createWebsite`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-    body: JSON.stringify({ prompt }),
+    // intakeQuestions/intakeAnswers are omitted entirely (not just empty)
+    // when no intake step ran — functions/index.js's createWebsite treats
+    // that exactly like every call before this feature existed.
+    body: JSON.stringify(intake
+      ? { prompt, intakeQuestions: intake.questions, intakeAnswers: intake.answers }
+      : { prompt }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `createWebsite failed (${response.status})`);
@@ -532,6 +557,20 @@ export async function createWebsiteFromPrompt(userId: string, idToken: string, p
   // Matches the exact repoId convention createWebsite itself writes to
   // Firestore (`${userId}_${repoName}`) — see functions/index.js.
   return `${userId}_${repoName}`;
+}
+
+/**
+ * Pre-build clarifying questions — see functions/index.js's
+ * exports.getIntakeQuestions and functions/agents/05-agent-loop/intake.js.
+ * Best-effort by design from the caller's side too: a thin/detailed prompt
+ * judgment call, never something that should block a build if it fails —
+ * callers should catch and just skip straight to createWebsiteFromPrompt.
+ */
+export async function getIntakeQuestions(
+  idToken: string,
+  prompt: string
+): Promise<{ needsQuestions: boolean; questions: IntakeQuestion[] }> {
+  return callFunction('getIntakeQuestions', idToken, { prompt });
 }
 
 /**

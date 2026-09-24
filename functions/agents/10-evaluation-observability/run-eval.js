@@ -82,9 +82,10 @@ const BASELINE_PATH = path.join(__dirname, 'baseline.json');
 provider.setEvalMode(mode === 'live' ? null : mode, RECORDINGS_DIR);
 
 const goalSetter = require('../05-agent-loop/goalSetter');
+const intake = require('../05-agent-loop/intake');
 const { runCoder } = require('../05-agent-loop/coders/runCoder');
 const { findCopyTells } = require('./checks');
-const { GOAL_SETTER_CASES, COPY_CASES } = require('./fixtures');
+const { GOAL_SETTER_CASES, COPY_CASES, INTAKE_CASES } = require('./fixtures');
 
 // One config module per section id — loaded on demand so a new library
 // section only needs its coders/<id>.js file, no edit here (mirrors
@@ -160,6 +161,29 @@ async function runCopyCases() {
   return clean === COPY_CASES.length;
 }
 
+async function runIntakeCases() {
+  console.log('\n=== Intake cases ===\n');
+  let pass = 0;
+  for (const c of INTAKE_CASES) {
+    const caseName = `intake: ${c.name}`;
+    try {
+      const result = await intake.run(apiKey, model, { rawInput: c.rawInput });
+      const ok = c.expect(result);
+      results[caseName] = ok;
+      console.log(`${ok ? 'PASS' : 'FAIL'} — ${c.name}`);
+      if (!ok) {
+        console.log(`  needsQuestions=${result.needsQuestions} questions=${JSON.stringify(result.questions)}`);
+      }
+      if (ok) pass++;
+    } catch (error) {
+      results[caseName] = false;
+      console.log(`ERROR — ${c.name}: ${error.message}`);
+    }
+  }
+  console.log(`\n${pass}/${INTAKE_CASES.length} intake cases passed.`);
+  return pass === INTAKE_CASES.length;
+}
+
 // Prints "was PASS, now FAIL" (or the reverse) for any case whose result
 // changed since baseline.json was last written, plus new/removed cases.
 // Overwrites baseline.json afterward for live/record (replay never gets to
@@ -194,7 +218,8 @@ function reportAndUpdateBaseline() {
   console.log(`Running in --mode=${mode}${mode === 'replay' ? ' (no network, served from ./recordings)' : ''}`);
   const goalSetterOk = await runGoalSetterCases();
   const copyOk = await runCopyCases();
-  const allOk = goalSetterOk && copyOk;
+  const intakeOk = await runIntakeCases();
+  const allOk = goalSetterOk && copyOk && intakeOk;
   reportAndUpdateBaseline();
   console.log(`\n${allOk ? '✅ all checks passed' : '❌ some checks failed — see above'}`);
   process.exit(allOk ? 0 : 1);

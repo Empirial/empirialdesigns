@@ -4,7 +4,7 @@ import '../dashboard-theme.css';
 import {
   Archive, ArrowLeft, ArrowRight, Check, CircleHelp, Cloud,
   Code2, Copy, Download, Eye, FileImage, FileText, FolderOpen,
-  Github, Globe2, Image as ImageIcon, LayoutDashboard, Library, LifeBuoy, LogOut,
+  Github, Globe2, Image as ImageIcon, LayoutDashboard, Library, LifeBuoy, LogOut, Loader2,
   Menu, MessageCircle, Mic, MoreHorizontal, Palette, PanelLeftClose, PanelLeftOpen, Plus, Rocket,
   Search, Settings, Sparkles, Trash2, TrendingUp, Upload, UserRound, Users,
   X, Zap, type LucideIcon
@@ -16,8 +16,14 @@ import GrowthPage from './Growth';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { endMockSession, isMockSession, mockUser } from '@/lib/mockAuth';
-import { listUserRepos, type Repo } from '@/features/repositories/lib/repos.service';
+import { getIntakeQuestions, listUserRepos, type IntakeQuestion, type Repo } from '@/features/repositories/lib/repos.service';
 import ImportRepoDialog from '@/features/repositories/components/ImportRepoDialog';
+
+// Handoff key for a project's founding prompt clarifying-question answers —
+// same "write before navigate, consume-once on the other side" pattern as
+// empirial_pending_prompt (see the effect below and BuilderPage.tsx's
+// fresh-create branch, which reads and clears this).
+const PENDING_INTAKE_KEY = 'empirial_pending_intake';
 
 type Project = { id: string; name: string; type: string; updated: string; color: string; image?: string };
 type BuildMode = 'Website' | 'Poster' | 'Document';
@@ -201,20 +207,95 @@ function Home({ prompt, setPrompt, create, navigate, projects, mode, setMode }: 
     { value: 'Poster', label: 'Image' },
     { value: 'Document', label: 'Document' },
   ];
+
+  // Pre-build clarifying questions (functions/index.js's getIntakeQuestions) —
+  // 'checking' is a best-effort round-trip that never blocks a build: any
+  // failure (network, auth, a malformed response) falls straight through to
+  // create() exactly as if this feature didn't exist. 'asking' replaces the
+  // form below with the question cards; pendingPrompt freezes the exact text
+  // that was checked so a later edit to `prompt` (the shared textarea state)
+  // can't silently retarget an in-progress question flow.
+  const [intakeState, setIntakeState] = useState<'idle' | 'checking' | 'asking'>('idle');
+  const [questions, setQuestions] = useState<IntakeQuestion[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [pendingPrompt, setPendingPrompt] = useState('');
+
+  const submit = async () => {
+    const value = prompt;
+    if (!value.trim() || intakeState === 'checking') return;
+    // Intake questions are business-site-oriented (functions/agents/02-system-
+    // prompts/intake.js's "businessType"/"audience" targets) and only
+    // createWebsite (Website/Poster modes — see BuilderPage.tsx's fresh-create
+    // branch) reads them; a Document build goes through generateDocumentFromPrompt
+    // instead, which has no intake concept, so skip the round-trip entirely.
+    if (mode === 'Document') { create(value); return; }
+    setIntakeState('checking');
+    try {
+      const user = auth.currentUser ?? (isMockSession() ? mockUser : null);
+      if (!user) throw new Error('not signed in — let create() surface the real auth error');
+      const idToken = await user.getIdToken();
+      const { needsQuestions, questions: qs } = await getIntakeQuestions(idToken, value.trim());
+      if (needsQuestions && qs.length > 0) {
+        setQuestions(qs);
+        setAnswers({});
+        setPendingPrompt(value.trim());
+        setIntakeState('asking');
+        return;
+      }
+    } catch (error) {
+      console.error('getIntakeQuestions failed, proceeding without it:', error);
+    }
+    setIntakeState('idle');
+    create(value);
+  };
+
+  const continueWithAnswers = () => {
+    setIntakeState('idle');
+    localStorage.setItem(PENDING_INTAKE_KEY, JSON.stringify({ questions, answers }));
+    create(pendingPrompt);
+  };
+  const skipQuestions = () => { setIntakeState('idle'); create(pendingPrompt); };
+
   return <div className="dashboard-home"><section className="hero-stage"><BrandIcon size={44} className="mx-auto mb-4" /><h2 className="hero-title">Let&apos;s build something with <span>EMPIRIAL</span></h2><p className="hero-copy">Describe what you want to create — a website, an image, or a document — and watch your idea come to life.</p>
     <div className="mx-auto mt-6 flex w-full max-w-3xl justify-center gap-2">
       {modes.map(({ value, label }) => <button type="button" key={value} onClick={() => setMode(value)} className={`rounded-full px-4 py-2 text-sm font-medium transition ${mode === value ? 'bg-white text-black shadow-[0_0_20px_rgba(255,255,255,.15)]' : 'border border-white/12 bg-white/[.04] text-white/55 hover:border-white/25 hover:bg-white/[.09] hover:text-white'}`}>{label}</button>)}
     </div>
-    <form onSubmit={e => { e.preventDefault(); create(); }} className="mx-auto mt-4 flex w-full max-w-3xl flex-col rounded-[1.6rem] border border-white/15 bg-white/[.07] p-4 text-left shadow-[0_20px_70px_rgba(0,0,0,.3)] backdrop-blur-2xl transition focus-within:border-[#a855f7]/60 focus-within:bg-white/[.1]">
-      <textarea aria-label="Describe what you want to create" value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); create(); } }} rows={2} placeholder="Ask EMPIRIAL to build a website that..." className="min-h-[78px] w-full resize-none bg-transparent px-2 pt-1 text-base text-white outline-none placeholder:text-white/35"/>
+    {intakeState === 'asking' ? (
+      <div className="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-5 rounded-[1.6rem] border border-white/15 bg-white/[.07] p-6 text-left shadow-[0_20px_70px_rgba(0,0,0,.3)] backdrop-blur-2xl">
+        <p className="text-sm text-white/55">A couple of quick questions so I get this right the first time.</p>
+        {questions.map((q) => (
+          <div key={q.id}>
+            <p className="text-sm font-medium text-white">{q.question}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {q.options.map((opt) => {
+                const active = answers[q.id] === opt.id;
+                return (
+                  <button type="button" key={opt.id} onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition ${active ? 'bg-white text-black shadow-[0_0_20px_rgba(255,255,255,.15)]' : 'border border-white/12 bg-white/[.04] text-white/55 hover:border-white/25 hover:bg-white/[.09] hover:text-white'}`}>
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="flex items-center justify-between border-t border-white/10 pt-4">
+          <button type="button" onClick={skipQuestions} className="text-xs font-medium text-white/45 hover:text-white">Skip these</button>
+          <button type="button" onClick={continueWithAnswers} className="primary-button">Continue <ArrowRight size={14}/></button>
+        </div>
+      </div>
+    ) : (
+    <form onSubmit={e => { e.preventDefault(); submit(); }} className="mx-auto mt-4 flex w-full max-w-3xl flex-col rounded-[1.6rem] border border-white/15 bg-white/[.07] p-4 text-left shadow-[0_20px_70px_rgba(0,0,0,.3)] backdrop-blur-2xl transition focus-within:border-[#a855f7]/60 focus-within:bg-white/[.1]">
+      <textarea aria-label="Describe what you want to create" value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} rows={2} placeholder="Ask EMPIRIAL to build a website that..." disabled={intakeState === 'checking'} className="min-h-[78px] w-full resize-none bg-transparent px-2 pt-1 text-base text-white outline-none placeholder:text-white/35 disabled:opacity-60"/>
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
         <button type="button" aria-label="Add an attachment" className="grid h-9 w-9 place-items-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-white"><Plus className="h-4 w-4"/></button>
         <div className="flex items-center gap-2">
           <button type="button" aria-label="Use voice input" className="grid h-9 w-9 place-items-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-white"><Mic className="h-4 w-4"/></button>
-          <button type="submit" disabled={!prompt.trim()} aria-label="Create project" className="grid h-9 w-9 place-items-center rounded-full bg-white text-black transition hover:bg-[#d9c4ff] disabled:cursor-not-allowed disabled:opacity-30"><ArrowRight className="h-4 w-4"/></button>
+          <button type="submit" disabled={!prompt.trim() || intakeState === 'checking'} aria-label="Create project" className="grid h-9 w-9 place-items-center rounded-full bg-white text-black transition hover:bg-[#d9c4ff] disabled:cursor-not-allowed disabled:opacity-30">{intakeState === 'checking' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ArrowRight className="h-4 w-4"/>}</button>
         </div>
       </div>
     </form>
+    )}
     <div className="mt-5 flex flex-wrap justify-center gap-2">
       <button type="button" onClick={() => { setMode('Website'); setPrompt('Create a premium website for my business'); }} className="rounded-full border border-white/10 bg-white/[.04] px-3.5 py-2 text-xs text-white/55 transition hover:border-white/25 hover:bg-white/[.09] hover:text-white">Build a website</button>
       <button type="button" onClick={() => { setMode('Poster'); setPrompt('Generate a bold campaign image'); }} className="rounded-full border border-white/10 bg-white/[.04] px-3.5 py-2 text-xs text-white/55 transition hover:border-white/25 hover:bg-white/[.09] hover:text-white">Generate an image</button>
