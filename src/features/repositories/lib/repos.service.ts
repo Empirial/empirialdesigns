@@ -109,6 +109,11 @@ export interface Repo {
   google_business_location_name?: string;
   custom_domain?: string;
   custom_domain_status?: 'PENDING' | 'MISCONFIGURED' | 'VERIFIED';
+  // Reference site URL(s) supplied at create time (functions/integrations/
+  // web/referenceSite.js) — metadata only, its influence already landed in
+  // the generated content and business_profile once. Never re-read on an
+  // aiChat edit.
+  reference_urls?: string[] | null;
 
   // GitHub sync state (functions/index.js's aiChat/requestRepoSync/
   // publishWebsite/scheduledRepoSync, and this file's own saveRepoFiles) —
@@ -537,17 +542,20 @@ export async function createWebsiteFromPrompt(
   userId: string,
   idToken: string,
   prompt: string,
-  intake?: { questions: IntakeQuestion[]; answers: Record<string, string> }
+  intake?: { questions: IntakeQuestion[]; answers: Record<string, string> },
+  referenceUrls?: string[]
 ): Promise<string> {
   const response = await fetch(`${FIREBASE_FUNCTION_URL}/createWebsite`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-    // intakeQuestions/intakeAnswers are omitted entirely (not just empty)
-    // when no intake step ran — functions/index.js's createWebsite treats
-    // that exactly like every call before this feature existed.
-    body: JSON.stringify(intake
-      ? { prompt, intakeQuestions: intake.questions, intakeAnswers: intake.answers }
-      : { prompt }),
+    // Each optional field is omitted entirely (not just empty) when its step
+    // didn't run — functions/index.js's createWebsite treats that exactly
+    // like every call before either feature existed.
+    body: JSON.stringify({
+      prompt,
+      ...(intake ? { intakeQuestions: intake.questions, intakeAnswers: intake.answers } : {}),
+      ...(referenceUrls && referenceUrls.length > 0 ? { referenceUrls } : {}),
+    }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `createWebsite failed (${response.status})`);

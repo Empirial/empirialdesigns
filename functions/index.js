@@ -60,6 +60,7 @@ const { createTokenBudget } = require("./agents/01-model/tokenBudget");
 // pipeline.js above (no heavy transitive deps beyond node-fetch).
 const intake = require("./agents/05-agent-loop/intake");
 const { mergeProfileUpdates } = require("./agents/06-memory-context/businessProfile");
+const { fetchReferenceSite, buildReferenceContextText } = require("./integrations/web/referenceSite");
 const { buildIndexCssFile, clampHue, clampSaturation, partitionByOwnership } = require("./agents/shared");
 const { buildRepoStatusSnapshot } = require("./agents/06-memory-context/repoStatus");
 // Cheap to require eagerly, same as pipeline.js above — preview.js's own
@@ -899,7 +900,14 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
     if (!rateLimit.allowed) return rateLimitResponse(res, rateLimit.retryAfterMs);
 
     // 2. Parse Request
-    const { prompt, repoName: providedRepoName, companyName, googlePlaceId, intakeAnswers, intakeQuestions } = req.body;
+    const { prompt, repoName: providedRepoName, companyName, googlePlaceId, intakeAnswers, intakeQuestions, referenceUrls } = req.body;
+    // Cap 3, drop anything malformed rather than failing the whole request —
+    // same defense-in-depth posture as every other user-input cap in this
+    // pipeline. The frontend already enforces this cap itself (Platform.tsx);
+    // this is the server not trusting that.
+    const cleanReferenceUrls = Array.isArray(referenceUrls)
+      ? referenceUrls.filter((u) => typeof u === 'string' && u.trim()).slice(0, 3)
+      : [];
 
     // 3. Environment Variables. The LLM backend (key + model + endpoint) is
     // resolved by LLM_PROVIDER via agents/01-model/provider.js — DeepSeek by
@@ -1009,7 +1017,19 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
       // never trigger them), in which case augmentedPrompt === prompt and
       // behavior is identical to before this feature existed.
       const intakeContext = intake.buildIntakeContextText(intakeQuestions, intakeAnswers);
-      const augmentedPrompt = intakeContext ? `${prompt}\n\n${intakeContext}` : prompt;
+
+      // Reference-site inspiration (see integrations/web/referenceSite.js) —
+      // fetched in parallel, folded into rawInput the same deterministic way
+      // as the intake context above. Never throws/hangs the build: a bad,
+      // slow, or blocked URL just resolves to null and drops out of
+      // buildReferenceContextText's filter, same as a stock-photo fetch
+      // failure elsewhere in this pipeline.
+      const referenceSummaries = cleanReferenceUrls.length > 0
+        ? await Promise.all(cleanReferenceUrls.map(fetchReferenceSite))
+        : [];
+      const referenceContext = buildReferenceContextText(referenceSummaries);
+
+      const augmentedPrompt = [prompt, intakeContext, referenceContext].filter(Boolean).join('\n\n');
 
       const pipelineResult = await runPipeline({
         intent: 'create',
@@ -1189,6 +1209,11 @@ exports.createWebsite = functions.runWith({ memory: '1GB', timeoutSeconds: 300 }
         // don't reset to "unknown" each turn.
         business_profile: businessProfile,
         google_place_id: googlePlaceId || null,
+        // Metadata only, create-time-only influence — not re-read on any
+        // later aiChat edit (its effect already landed in the generated
+        // content and business_profile once). Same "locked at creation"
+        // precedent as style/palette, except this field isn't even reused.
+        reference_urls: cleanReferenceUrls.length > 0 ? cleanReferenceUrls : null,
         seo_manifest: seoManifest,
         seo_status: 'GENERATED',
         vercel_deployment_status: 'NOT_CONNECTED',

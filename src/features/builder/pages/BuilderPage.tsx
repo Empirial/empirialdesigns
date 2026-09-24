@@ -139,18 +139,23 @@ export default function BuilderPage({ repoId: repoIdProp }: { repoId?: string } 
           const idToken = await user.getIdToken();
           const promptUsed = originalPrompt || (mode === 'Document' ? 'Untitled document' : 'Untitled project');
 
-          // Consume-once handoff from Platform.tsx's Home intake flow —
-          // cleared immediately regardless of whether it parses, so a later
-          // fresh create (a different project entirely) never accidentally
-          // inherits stale answers meant for this one.
+          // Consume-once handoff from Platform.tsx's Home intake flow (Q&A
+          // answers and/or reference URLs — independent of each other there)
+          // — cleared immediately regardless of whether it parses, so a
+          // later fresh create (a different project entirely) never
+          // accidentally inherits stale data meant for this one.
           let intake: { questions: IntakeQuestion[]; answers: Record<string, string> } | undefined;
+          let referenceUrls: string[] | undefined;
           const pendingIntakeRaw = localStorage.getItem(PENDING_INTAKE_KEY);
           if (pendingIntakeRaw) {
             localStorage.removeItem(PENDING_INTAKE_KEY);
             try {
               const parsed = JSON.parse(pendingIntakeRaw);
-              if (parsed && Array.isArray(parsed.questions) && parsed.answers && typeof parsed.answers === 'object') {
-                intake = parsed;
+              if (parsed && Array.isArray(parsed.questions) && parsed.answers && typeof parsed.answers === 'object' && Object.keys(parsed.answers).length > 0) {
+                intake = { questions: parsed.questions, answers: parsed.answers };
+              }
+              if (parsed && Array.isArray(parsed.referenceUrls) && parsed.referenceUrls.length > 0) {
+                referenceUrls = parsed.referenceUrls;
               }
             } catch (parseError) {
               console.error('Failed to parse pending intake answers:', parseError);
@@ -159,7 +164,7 @@ export default function BuilderPage({ repoId: repoIdProp }: { repoId?: string } 
 
           const newRepoId = mode === 'Document'
             ? await generateDocumentFromPrompt(user.uid, idToken, promptUsed)
-            : await createWebsiteFromPrompt(user.uid, idToken, promptUsed, intake);
+            : await createWebsiteFromPrompt(user.uid, idToken, promptUsed, intake, referenceUrls);
           const [newRepo, newFiles] = await Promise.all([getRepo(newRepoId), getRepoFiles(newRepoId)]);
 
           // Seed the real chat transcript with the founding prompt *before*

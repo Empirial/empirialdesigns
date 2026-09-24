@@ -220,6 +220,47 @@ function Home({ prompt, setPrompt, create, navigate, projects, mode, setMode }: 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [pendingPrompt, setPendingPrompt] = useState('');
 
+  // Reference site URLs (functions/integrations/web/referenceSite.js) —
+  // independent of the Q&A flow above (a user can attach a reference with or
+  // without also getting asked clarifying questions), so this stays visible
+  // across both the form and the question-cards branch below rather than
+  // living inside either one. Website/Poster only — see proceedToCreate.
+  const [referenceUrls, setReferenceUrls] = useState<string[]>([]);
+  const [referenceInputOpen, setReferenceInputOpen] = useState(false);
+  const [referenceInputValue, setReferenceInputValue] = useState('');
+  const addReferenceUrl = () => {
+    const raw = referenceInputValue.trim();
+    if (!raw || referenceUrls.length >= 3) return;
+    // Cheap client-side shape check only — functions/index.js's createWebsite
+    // is the real gate (http(s)-only, cap 3, SSRF-guarded fetch server-side).
+    // This just keeps an obviously-malformed entry out of the pill list.
+    const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    try { new URL(normalized); } catch { return; }
+    if (referenceUrls.includes(normalized)) return;
+    setReferenceUrls((prev) => [...prev, normalized]);
+    setReferenceInputValue('');
+  };
+  const removeReferenceUrl = (url: string) => setReferenceUrls((prev) => prev.filter((u) => u !== url));
+
+  // Shared exit point for every path that actually starts a build (no
+  // questions needed, questions answered, or questions skipped) — writes the
+  // localStorage handoff only when there's something to hand off, so the
+  // common case (no intake, no reference URLs) behaves exactly like before
+  // either feature existed.
+  const proceedToCreate = (value: string, qa?: { questions: IntakeQuestion[]; answers: Record<string, string> }) => {
+    const refs = mode !== 'Document' ? referenceUrls : [];
+    const hasQA = !!qa && Object.keys(qa.answers).length > 0;
+    if (hasQA || refs.length > 0) {
+      localStorage.setItem(PENDING_INTAKE_KEY, JSON.stringify({
+        questions: qa?.questions ?? [],
+        answers: qa?.answers ?? {},
+        referenceUrls: refs,
+      }));
+    }
+    setReferenceUrls([]);
+    create(value);
+  };
+
   const submit = async () => {
     const value = prompt;
     if (!value.trim() || intakeState === 'checking') return;
@@ -246,15 +287,14 @@ function Home({ prompt, setPrompt, create, navigate, projects, mode, setMode }: 
       console.error('getIntakeQuestions failed, proceeding without it:', error);
     }
     setIntakeState('idle');
-    create(value);
+    proceedToCreate(value);
   };
 
   const continueWithAnswers = () => {
     setIntakeState('idle');
-    localStorage.setItem(PENDING_INTAKE_KEY, JSON.stringify({ questions, answers }));
-    create(pendingPrompt);
+    proceedToCreate(pendingPrompt, { questions, answers });
   };
-  const skipQuestions = () => { setIntakeState('idle'); create(pendingPrompt); };
+  const skipQuestions = () => { setIntakeState('idle'); proceedToCreate(pendingPrompt); };
 
   return <div className="dashboard-home"><section className="hero-stage"><BrandIcon size={44} className="mx-auto mb-4" /><h2 className="hero-title">Let&apos;s build something with <span>EMPIRIAL</span></h2><p className="hero-copy">Describe what you want to create — a website, an image, or a document — and watch your idea come to life.</p>
     <div className="mx-auto mt-6 flex w-full max-w-3xl justify-center gap-2">
@@ -288,12 +328,41 @@ function Home({ prompt, setPrompt, create, navigate, projects, mode, setMode }: 
     <form onSubmit={e => { e.preventDefault(); submit(); }} className="mx-auto mt-4 flex w-full max-w-3xl flex-col rounded-[1.6rem] border border-white/15 bg-white/[.07] p-4 text-left shadow-[0_20px_70px_rgba(0,0,0,.3)] backdrop-blur-2xl transition focus-within:border-[#a855f7]/60 focus-within:bg-white/[.1]">
       <textarea aria-label="Describe what you want to create" value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} rows={2} placeholder="Ask EMPIRIAL to build a website that..." disabled={intakeState === 'checking'} className="min-h-[78px] w-full resize-none bg-transparent px-2 pt-1 text-base text-white outline-none placeholder:text-white/35 disabled:opacity-60"/>
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
-        <button type="button" aria-label="Add an attachment" className="grid h-9 w-9 place-items-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-white"><Plus className="h-4 w-4"/></button>
+        <button type="button" aria-label={referenceInputOpen ? 'Hide reference website field' : 'Add a reference website'} aria-pressed={referenceInputOpen} onClick={() => setReferenceInputOpen(!referenceInputOpen)} className={`grid h-9 w-9 place-items-center rounded-full transition hover:bg-white/10 hover:text-white ${referenceInputOpen ? 'bg-white/10 text-white' : 'text-white/45'}`}><Globe2 className="h-4 w-4"/></button>
         <div className="flex items-center gap-2">
           <button type="button" aria-label="Use voice input" className="grid h-9 w-9 place-items-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-white"><Mic className="h-4 w-4"/></button>
           <button type="submit" disabled={!prompt.trim() || intakeState === 'checking'} aria-label="Create project" className="grid h-9 w-9 place-items-center rounded-full bg-white text-black transition hover:bg-[#d9c4ff] disabled:cursor-not-allowed disabled:opacity-30">{intakeState === 'checking' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ArrowRight className="h-4 w-4"/>}</button>
         </div>
       </div>
+      {(referenceInputOpen || referenceUrls.length > 0) && mode !== 'Document' && (
+        <div className="mt-3 border-t border-white/10 pt-3">
+          {referenceInputOpen && referenceUrls.length < 3 && (
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                inputMode="url"
+                value={referenceInputValue}
+                onChange={e => setReferenceInputValue(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addReferenceUrl(); } }}
+                placeholder="A site whose style or structure you like (optional)"
+                aria-label="Reference website URL"
+                className="min-w-0 flex-1 rounded-full border border-white/12 bg-white/[.04] px-3.5 py-1.5 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#a855f7]/60"
+              />
+              <button type="button" onClick={addReferenceUrl} disabled={!referenceInputValue.trim()} className="rounded-full border border-white/12 bg-white/[.04] px-3 py-1.5 text-xs font-medium text-white/70 transition hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-30">Add</button>
+            </div>
+          )}
+          {referenceUrls.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {referenceUrls.map((url) => (
+                <span key={url} className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[.04] py-1 pl-3 pr-1.5 text-xs text-white/70">
+                  {url.replace(/^https?:\/\//i, '')}
+                  <button type="button" onClick={() => removeReferenceUrl(url)} aria-label={`Remove reference ${url}`} className="grid h-4 w-4 place-items-center rounded-full text-white/40 hover:text-white"><X size={11}/></button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </form>
     )}
     <div className="mt-5 flex flex-wrap justify-center gap-2">
