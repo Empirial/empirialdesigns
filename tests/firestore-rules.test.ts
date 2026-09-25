@@ -9,10 +9,12 @@
  * docs/MVP_REVIEW_STAFF_PORTAL_2026-08-15.md: an agent must never be able
  * to read another agent's leads, must never be able to touch a lead's
  * commission-relevant fields directly, and deals/auditLog must stay fully
- * server-owned. This is a down payment on rules coverage, not exhaustive —
- * it does not yet cover every collection in firestore.rules (services,
- * scripts, salesTrainingLessons, callLogs, the AI-builder's user_repos
- * tree, etc.).
+ * server-owned. It also covers the AI builder's user_repos ownership model
+ * (read/create/update/delete on the repo doc, plus its files/chat_messages/
+ * assets subcollections) — the gap docs/MVP_REVIEW_2026-08-14.md flagged.
+ * This is a down payment on rules coverage, not exhaustive — it does not yet
+ * cover every remaining collection in firestore.rules (services, scripts,
+ * salesTrainingLessons, callLogs, etc.).
  */
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -282,10 +284,142 @@ describe("user_repos/{repoId} — AI builder ownership (the other half of the sa
     await assertFails(getDoc(doc(ctx, "user_repos", repo.id)));
   });
 
+  it("denies a signed-out user reading a repo", async () => {
+    const { doc, getDoc } = await import("firebase/firestore");
+    await assertFails(getDoc(doc(asAnon(), "user_repos", repo.id)));
+  });
+
   it("denies creating a repo doc under someone else's user_id", async () => {
     const { doc, setDoc } = await import("firebase/firestore");
     const ctx = testEnv.authenticatedContext(OTHER_UID).firestore();
     await assertFails(setDoc(doc(ctx, "user_repos", "sneaky-repo"), { user_id: OWNER_UID, name: "Stolen" }));
+  });
+
+  it("lets the owner create a repo doc under their own user_id", async () => {
+    const { doc, setDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertSucceeds(setDoc(doc(ctx, "user_repos", "new-repo"), { user_id: OWNER_UID, name: "New Site" }));
+  });
+
+  it("lets the owner update their own repo", async () => {
+    const { doc, updateDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertSucceeds(updateDoc(doc(ctx, "user_repos", repo.id), { name: "Renamed Site" }));
+  });
+
+  it("denies a different signed-in user updating someone else's repo", async () => {
+    const { doc, updateDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(updateDoc(doc(ctx, "user_repos", repo.id), { name: "Hijacked" }));
+  });
+
+  it("lets the owner delete their own repo", async () => {
+    const { doc, deleteDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertSucceeds(deleteDoc(doc(ctx, "user_repos", repo.id)));
+  });
+
+  it("denies a different signed-in user deleting someone else's repo", async () => {
+    const { doc, deleteDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(deleteDoc(doc(ctx, "user_repos", repo.id)));
+  });
+});
+
+describe("user_repos/{repoId}/files/{fileId} — ownership resolved through the parent repo doc", () => {
+  const OWNER_UID = "builder-user-1";
+  const OTHER_UID = "builder-user-2";
+  const repoId = "repo-with-files";
+  const fileDoc = { path: "src/App.tsx", content: "export default function App() {}" };
+
+  beforeEach(async () => {
+    await seed(async (db) => {
+      const { doc, setDoc } = await import("firebase/firestore");
+      await setDoc(doc(db, "user_repos", repoId), { user_id: OWNER_UID, name: "Has Files" });
+      await setDoc(doc(db, "user_repos", repoId, "files", "app-tsx"), fileDoc);
+    });
+  });
+
+  it("lets the owner read a file in their own project", async () => {
+    const { doc, getDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertSucceeds(getDoc(doc(ctx, "user_repos", repoId, "files", "app-tsx")));
+  });
+
+  it("denies a different signed-in user reading a file in someone else's project", async () => {
+    const { doc, getDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(getDoc(doc(ctx, "user_repos", repoId, "files", "app-tsx")));
+  });
+
+  it("lets the owner write a file in their own project", async () => {
+    const { doc, setDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertSucceeds(setDoc(doc(ctx, "user_repos", repoId, "files", "app-tsx"), { path: "src/App.tsx", content: "updated" }));
+  });
+
+  it("denies a different signed-in user writing a file in someone else's project", async () => {
+    const { doc, setDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(setDoc(doc(ctx, "user_repos", repoId, "files", "sneaky"), { path: "evil.ts", content: "hijacked" }));
+  });
+});
+
+describe("user_repos/{repoId}/chat_messages/{messageId} — same ownership model as files", () => {
+  const OWNER_UID = "builder-user-1";
+  const OTHER_UID = "builder-user-2";
+  const repoId = "repo-with-chat";
+
+  beforeEach(async () => {
+    await seed(async (db) => {
+      const { doc, setDoc } = await import("firebase/firestore");
+      await setDoc(doc(db, "user_repos", repoId), { user_id: OWNER_UID, name: "Has Chat" });
+      await setDoc(doc(db, "user_repos", repoId, "chat_messages", "msg-1"), { role: "user", content: "hi", seq: 0 });
+    });
+  });
+
+  it("lets the owner read their project's chat transcript", async () => {
+    const { doc, getDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertSucceeds(getDoc(doc(ctx, "user_repos", repoId, "chat_messages", "msg-1")));
+  });
+
+  it("denies a different signed-in user reading someone else's chat transcript", async () => {
+    const { doc, getDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(getDoc(doc(ctx, "user_repos", repoId, "chat_messages", "msg-1")));
+  });
+});
+
+describe("user_repos/{repoId}/assets/{assetId} — read-only for the owner, never client-writable", () => {
+  const OWNER_UID = "builder-user-1";
+  const OTHER_UID = "builder-user-2";
+  const repoId = "repo-with-assets";
+
+  beforeEach(async () => {
+    await seed(async (db) => {
+      const { doc, setDoc } = await import("firebase/firestore");
+      await setDoc(doc(db, "user_repos", repoId), { user_id: OWNER_UID, name: "Has Assets" });
+      await setDoc(doc(db, "user_repos", repoId, "assets", "asset-1"), { url: "https://example.com/img.png" });
+    });
+  });
+
+  it("lets the owner read their project's assets", async () => {
+    const { doc, getDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertSucceeds(getDoc(doc(ctx, "user_repos", repoId, "assets", "asset-1")));
+  });
+
+  it("denies a different signed-in user reading someone else's assets", async () => {
+    const { doc, getDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(getDoc(doc(ctx, "user_repos", repoId, "assets", "asset-1")));
+  });
+
+  it("denies the owner writing an asset directly — generateImage (Admin SDK) is the only writer", async () => {
+    const { doc, setDoc } = await import("firebase/firestore");
+    const ctx = testEnv.authenticatedContext(OWNER_UID).firestore();
+    await assertFails(setDoc(doc(ctx, "user_repos", repoId, "assets", "asset-2"), { url: "https://example.com/sneaky.png" }));
   });
 });
 

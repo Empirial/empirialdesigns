@@ -29,3 +29,12 @@ dist-ssr
 vite.config.ts.timestamp-*
 .claude/settings.local.json
 .tanstack
+
+# local pipeline preview output (functions/scripts/gen-sample.mjs)
+.sample-site/
+
+# scratch/deploy checkout with its own nested .git - not part of this repo
+.deploy-staff-live/
+
+# Playwright MCP session logs (screenshots/console dumps, not project output)
+.playwright-mcp/

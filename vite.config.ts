@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
@@ -51,6 +52,13 @@ export default defineConfig(({ mode }) => {
       // app's own src/components/ui, src/lib, etc. of the same names.
       "@staff": path.resolve(__dirname, "./src/staff"),
     },
+  },
+  // Client-side unit tests (`npm run test:unit`) — separate from
+  // test:rules' Firestore-emulator suite in tests/. jsdom gives these
+  // access to window/localStorage, e.g. for src/lib/mockAuth.test.ts.
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"],
   },
   });
 });
