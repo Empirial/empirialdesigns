@@ -11,6 +11,8 @@ import workspaceImg from '@/assets/Brand ID/generated/empirial-workspace.webp';
 // whole site reads as one design.
 
 export const WHATSAPP = 'https://wa.me/27651859143';
+export const EMAIL = 'info@empirialdesigns.co.za';
+export const INSTAGRAM = 'https://www.instagram.com/empirial_designs/';
 export const display = "font-['Geist',Inter,sans-serif]";
 export const glass =
   'rounded-[30px] border border-white/80 bg-white/[.66] shadow-[0_24px_60px_-28px_rgba(27,16,48,.28),0_2px_8px_rgba(27,16,48,.05)] backdrop-blur-2xl';
@@ -173,13 +175,22 @@ export const WhatsAppButton = ({ label = 'Chat on WhatsApp' }: { label?: string 
   </a>
 );
 
-const Social = ({ label, children }: { label: string; children: ReactNode }) => (
-  <span title={`${label} link to add`} className="grid h-11 w-11 place-items-center rounded-full text-white/90">
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={label}>
+const Social = ({ label, href, children }: { label: string; href?: string; children: ReactNode }) => {
+  const icon = (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {children}
     </svg>
-  </span>
-);
+  );
+  return href ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={`grid h-11 w-11 place-items-center rounded-full text-white/90 hover:text-white ${press}`}>
+      {icon}
+    </a>
+  ) : (
+    <span title={`${label} link to add`} aria-label={label} className="grid h-11 w-11 place-items-center rounded-full text-white/40">
+      {icon}
+    </span>
+  );
+};
 
 const footerLink = 'w-fit hover:text-white focus-visible:text-white focus-visible:outline-none';
 
@@ -210,6 +221,7 @@ export const Footer = () => (
         <div className="grid gap-2.5 text-sm text-white/70">
           <Link to="/contact" className={footerLink}>Contact us</Link>
           <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>WhatsApp 065 185 9143</a>
+          <a href={`mailto:${EMAIL}`} className={footerLink}>{EMAIL}</a>
           <span>Makhado, Limpopo</span>
           <Link to="/staff" className={footerLink}>Staff login</Link>
         </div>
@@ -220,7 +232,7 @@ export const Footer = () => (
           <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className={`grid h-11 w-11 place-items-center rounded-full text-white/90 ${press}`}>
             <MessageCircle className="h-6 w-6" />
           </a>
-          <Social label="Instagram">
+          <Social label="Instagram" href={INSTAGRAM}>
             <rect x="2" y="2" width="20" height="20" rx="5" />
             <circle cx="12" cy="12" r="4" />
             <path d="M17.5 6.5h.01" />

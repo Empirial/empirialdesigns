@@ -9,6 +9,7 @@ import {
   Code2,
   Globe2,
   Lightbulb,
+  Mail,
   MapPin,
   Megaphone,
   MessageCircle,
@@ -27,6 +28,11 @@ import aiImg from '@/assets/Brand ID/generated/empirial-ai-automation.webp';
 import portfolioImg from '@/assets/Brand ID/generated/empirial-portfolio.webp';
 import geometricBg from '@/assets/Brand ID/generated/empirial-geometric-bg.webp';
 import robotCloseup from '@/assets/Brand ID/generated/empirial-robot-closeup.webp';
+import ytShikaLogo from '@/assets/logos/yt-shika-attorneys.webp';
+import siyaleleLogo from '@/assets/logos/siyalele-projects.webp';
+import mphelaLogo from '@/assets/logos/mphela-industries.webp';
+import empirialAttorneysLogo from '@/assets/logos/empirial-attorneys.webp';
+import mbendelaLogo from '@/assets/logos/mbendela-mt-attorneys.webp';
 // Real above-the-fold screenshots of each live client site.
 import smiteTradeHero from '@/assets/portfolio/smite-trade-hero.jpg';
 import mrpdfHero from '@/assets/portfolio/mrpdf-hero.jpg';
@@ -69,6 +75,7 @@ import {
   Heading,
   PageHero,
   WHATSAPP,
+  EMAIL,
   WhatsAppButton,
   card,
   darkButton,
@@ -304,7 +311,7 @@ export const ServicesPage = () => {
   );
 };
 
-type Project = { title: string; category: string; type: string; image: string; url?: string };
+type Project = { title: string; category: string; type: string; image: string; url?: string; logo?: string };
 
 const projects: Project[] = [
   { title: 'Smite Trade', category: 'Websites', type: 'Trading platform · Website · Product design', image: smiteTradeHero, url: 'https://smitetrade.co.za' },
@@ -314,21 +321,21 @@ const projects: Project[] = [
   { title: 'Zion', category: 'Websites', type: 'Trading platform · Product design', image: zionHero, url: 'https://apex-905a6.web.app/' },
   { title: 'Samtambani', category: 'Websites', type: 'Business website · Digital experience', image: samtambaniHero, url: 'https://samtambani.netlify.app' },
   { title: 'Little Saints', category: 'Websites', type: 'Business website · Brand experience', image: littleSaintsHero, url: 'https://littlesaints.co.za' },
-  { title: 'M Bendla-M Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: mBendlaMAttorneysHero, url: 'https://www.mbendelamtattorneys.co.za' },
+  { title: 'M Bendla-M Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: mBendlaMAttorneysHero, url: 'https://www.mbendelamtattorneys.co.za', logo: mbendelaLogo },
   { title: 'NNA Electricals', category: 'Websites', type: 'Business website · Services', image: nnaElectricalsHero, url: 'https://nnaelectrical.co.za/' },
-  { title: 'Mphela Industries', category: 'Websites', type: 'Business website · Digital presence', image: mphelaIndustriesHero, url: 'https://mphelaindus.web.app/' },
+  { title: 'Mphela Industries', category: 'Websites', type: 'Business website · Digital presence', image: mphelaIndustriesHero, url: 'https://mphelaindus.web.app/', logo: mphelaLogo },
   { title: 'GoGo Carwash', category: 'Websites', type: 'Service website · Local business', image: gogoCarwashHero, url: 'https://gogocarwash1.netlify.app' },
   { title: "Bong's Kitchen", category: 'E-commerce', type: 'Food brand · Website · Menu experience', image: bongsKitchenHero, url: 'https://bongskitchen.netlify.app' },
   { title: 'Empirial Quizines', category: 'Branding', type: 'Food brand · Visual identity · Website', image: empirialQuizinesHero, url: 'https://empirialquizines.netlify.app' },
   { title: 'Empirial Academy', category: 'Websites', type: 'Education platform · Website', image: empirialAcademyHero, url: 'https://empirialacademy.netlify.app' },
   { title: 'UreSure', category: 'Apps', type: 'Digital product · App concept', image: uresureHero, url: 'https://uresure.netlify.app' },
-  { title: 'YT Shika Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: ytShikaAttorneysHero, url: 'https://ytshikaattonerys.netlify.app/' },
+  { title: 'YT Shika Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: ytShikaAttorneysHero, url: 'https://ytshikaattonerys.netlify.app/', logo: ytShikaLogo },
   { title: 'Empirial Coffee', category: 'E-commerce', type: 'Coffee brand · Website · E-commerce', image: empirialCoffeeHero, url: 'https://empirialcoffee.netlify.app' },
   { title: 'Empirial Estate', category: 'Websites', type: 'Property website · Digital experience', image: empirialEstateHero, url: 'https://empirialestate.netlify.app' },
   { title: 'Empirial Pastry', category: 'E-commerce', type: 'Food brand · Website · E-commerce', image: empirialPastryHero, url: 'https://empirialpastry.netlify.app' },
-  { title: 'Empirial Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: empirialAttorneysHero, url: 'https://empirialattorney.netlify.app/' },
+  { title: 'Empirial Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: empirialAttorneysHero, url: 'https://empirialattorney.netlify.app/', logo: empirialAttorneysLogo },
   { title: 'Miss Empirial SA', category: 'Branding', type: 'Personal brand · Campaign website', image: missEmpirialSaHero, url: 'https://missempirialsa.netlify.app' },
-  { title: 'Siyalele Projects', category: 'Websites', type: 'Business website · Project showcase', image: siyaleleProjectsHero, url: 'https://siyaleleprojects.netlify.app' },
+  { title: 'Siyalele Projects', category: 'Websites', type: 'Business website · Project showcase', image: siyaleleProjectsHero, url: 'https://siyaleleprojects.netlify.app', logo: siyaleleLogo },
 ];
 
 const posterDesigns: Project[] = [
@@ -352,13 +359,18 @@ const ProjectCard = ({ project }: { project: Project }) => (
     rel="noopener noreferrer"
     className={`group block overflow-hidden ${card} p-2 ${press}`}
   >
-    <div className="overflow-hidden rounded-[18px]">
+    <div className="relative overflow-hidden rounded-[18px]">
       <img
         src={project.image}
         alt={`${project.title} website`}
         loading="lazy"
         className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
       />
+      {project.logo ? (
+        <span className="absolute bottom-3 left-3 grid h-14 w-14 place-items-center overflow-hidden rounded-2xl border border-white bg-white p-1.5 shadow-[0_10px_24px_-10px_rgba(27,16,48,.55)]">
+          <img src={project.logo} alt={`${project.title} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+        </span>
+      ) : null}
     </div>
     <div className="flex items-start justify-between gap-3 px-3 pb-3 pt-4">
       <div className="min-w-0">
@@ -413,6 +425,21 @@ export const PortfolioPage = () => {
               </button>
             ))}
           </div>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <p className="mr-2 text-[13px] font-medium text-[#6b6778]">Brands we have built for</p>
+          {projects.filter((p) => p.logo).map((p) => (
+            <a
+              key={p.title}
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${p.title} website`}
+              className={`grid h-16 w-24 place-items-center rounded-2xl border border-white bg-white p-2 shadow-[0_10px_24px_-14px_rgba(27,16,48,.4)] ${press}`}
+            >
+              <img src={p.logo} alt={`${p.title} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+            </a>
+          ))}
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((project) => (
@@ -552,14 +579,15 @@ const budgets = ["Let's discuss", 'R10k to R25k', 'R25k to R50k', 'R50k+'];
 
 const contactCards: [typeof Globe2, string, string][] = [
   [MessageCircle, 'Prefer WhatsApp?', 'Message us directly for a quick chat about your project.'],
+  [Mail, 'Prefer email?', 'Send us your brief and any files, and we will reply by email.'],
   [ShieldCheck, 'A clear next step', 'We review your brief, ask the important questions and recommend a practical way forward.'],
   [MapPin, 'Based in Makhado', 'Makhado (Louis Trichardt), Limpopo. Working with businesses across South Africa.'],
 ];
 
-// No email backend yet, so the enquiry is sent as a ready-written WhatsApp
-// message to the studio number. The visitor only has to press send.
+// No email backend yet, so the enquiry opens as a ready-written WhatsApp
+// message or email to the studio. The visitor only has to press send.
 export const ContactPage = () => {
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<false | 'email' | 'whatsapp'>(false);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -571,8 +599,13 @@ export const ContactPage = () => {
     const text = ['Hi Empirial Designs, I would like to discuss a project.', details.join('\n'), String(data.get('description') ?? '').trim()]
       .filter(Boolean)
       .join('\n\n');
-    window.open(`${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-    setSent(true);
+    const via = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'email' ? 'email' : 'whatsapp';
+    if (via === 'email') {
+      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('New project enquiry')}&body=${encodeURIComponent(text)}`;
+    } else {
+      window.open(`${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+    setSent(via);
   };
 
   return (
@@ -622,12 +655,24 @@ export const ContactPage = () => {
             Project description
             <textarea name="description" required rows={5} className={`${input} resize-none`} placeholder="What are you trying to build or improve?" />
           </label>
-          <button type="submit" className={`mt-7 ${darkButton}`}>
-            {sent ? 'Opened in WhatsApp' : 'Send on WhatsApp'}
-            {sent ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-          </button>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <button type="submit" value="whatsapp" className={darkButton}>
+              {sent === 'whatsapp' ? 'Opened in WhatsApp' : 'Send on WhatsApp'}
+              {sent === 'whatsapp' ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+            </button>
+            <button
+              type="submit"
+              value="email"
+              className={`inline-flex items-center gap-2.5 rounded-full border border-[#111]/15 bg-white px-6 py-3.5 text-sm font-semibold text-[#111] hover:bg-[#f4f2f8] ${press}`}
+            >
+              {sent === 'email' ? 'Opened in email' : 'Send by email'}
+              {sent === 'email' ? <Check className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
+            </button>
+          </div>
           <p className="mt-3 text-[13px] leading-[1.6] text-[#6b6778]">
-            {sent ? 'Thank you. Press send in WhatsApp and we will get back to you soon.' : 'This opens WhatsApp with your message ready to send.'}
+            {sent
+              ? `Thank you. Press send in ${sent === 'email' ? 'your email app' : 'WhatsApp'} and we will get back to you soon.`
+              : `Your message opens ready to send, on WhatsApp or by email to ${EMAIL}.`}
           </p>
         </form>
 
@@ -640,6 +685,11 @@ export const ContactPage = () => {
               {i === 0 ? (
                 <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`mt-4 inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
                   065 185 9143 <ArrowRight className="h-4 w-4" />
+                </a>
+              ) : null}
+              {i === 1 ? (
+                <a href={`mailto:${EMAIL}`} className={`mt-4 inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
+                  {EMAIL} <ArrowRight className="h-4 w-4" />
                 </a>
               ) : null}
             </div>
@@ -666,6 +716,7 @@ export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
       name: 'EMPIRIAL',
       url: `https://empirialdesigns.co.za/${copy.slug}`,
       telephone: '+27651859143',
+      email: 'info@empirialdesigns.co.za',
       areaServed: copy.province,
       address: {
         '@type': 'PostalAddress',
