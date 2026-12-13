@@ -368,7 +368,7 @@ const ProjectCard = ({ project }: { project: Project }) => (
       />
       {project.logo ? (
         <span className="absolute bottom-3 left-3 grid h-14 w-14 place-items-center overflow-hidden rounded-2xl border border-white bg-white p-1.5 shadow-[0_10px_24px_-10px_rgba(27,16,48,.55)]">
-          <img src={project.logo} alt={`${project.title} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+          <img src={project.logo} alt={`${project.title} logo`} loading="lazy" className="h-full w-full object-contain" />
         </span>
       ) : null}
     </div>
@@ -437,7 +437,7 @@ export const PortfolioPage = () => {
               aria-label={`${p.title} website`}
               className={`grid h-16 w-24 place-items-center rounded-2xl border border-white bg-white p-2 shadow-[0_10px_24px_-14px_rgba(27,16,48,.4)] ${press}`}
             >
-              <img src={p.logo} alt={`${p.title} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+              <img src={p.logo} alt={`${p.title} logo`} loading="lazy" className="h-full w-full object-contain" />
             </a>
           ))}
         </div>
