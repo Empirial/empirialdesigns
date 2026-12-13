@@ -51,10 +51,10 @@ const services = [
 
 // Client logos in the hero's "Trusted by" strip.
 const trusted = [
-  { name: 'Tsela Assist', src: tselaLogo, tile: 'bg-white p-[3px] object-contain' },
-  { name: 'ELIM 0960', src: elimLogo, tile: 'bg-[#111] p-[3px] object-contain' },
-  { name: 'Siyalele Projects', src: siyaleleLogo, tile: 'bg-[#3b2fd6] object-cover scale-[1.15]' },
-  { name: 'Mphela Industries', src: mphelaLogo, tile: 'bg-white p-[3px] object-contain' },
+  { name: 'Tsela Assist', src: tselaLogo, tile: 'bg-white p-1 object-contain' },
+  { name: 'ELIM 0960', src: elimLogo, tile: 'bg-[#111] p-1 object-contain' },
+  { name: 'Siyalele Projects', src: siyaleleLogo, tile: 'bg-[#3b2fd6] object-cover scale-[1.12]' },
+  { name: 'Mphela Industries', src: mphelaLogo, tile: 'bg-white p-1 object-contain' },
 ];
 
 // Pitchly and Zion are drawn as text marks until their logo files come in.
@@ -169,10 +169,10 @@ const Hero = () => (
         <Stat value="3" label="Provinces served" />
         <div className="hidden h-px bg-white/20 lg:block" />
         <div>
-          <div className="flex -space-x-2">
+          <div className="grid w-fit grid-cols-4 gap-2 lg:grid-cols-2">
             {trusted.map((t) => (
-              <span key={t.name} title={t.name} className="h-[34px] w-[34px] overflow-hidden rounded-full border-2 border-white/90 bg-white">
-                <img src={t.src} alt={`${t.name} logo`} className={`h-full w-full rounded-full ${t.tile}`} />
+              <span key={t.name} title={t.name} className="h-12 w-12 overflow-hidden rounded-[14px] border border-white/40 bg-white shadow-[0_6px_16px_-8px_rgba(0,0,0,.6)]">
+                <img src={t.src} alt={`${t.name} logo`} className={`h-full w-full ${t.tile}`} />
               </span>
             ))}
           </div>
