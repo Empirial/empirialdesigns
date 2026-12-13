@@ -113,7 +113,7 @@ const Hero = () => (
               <span key={c} className="h-[34px] w-[34px] rounded-full border-2 border-white/90" style={{ background: c }} />
             ))}
           </div>
-          <p className="mt-2.5 text-[13px] leading-snug text-white/75">Trusted by [00]+ clients</p>
+          <p className="mt-2.5 text-[13px] leading-snug text-white/75">Trusted by businesses across Limpopo</p>
         </div>
       </motion.div>
     </div>
@@ -306,14 +306,19 @@ const Blog = () => (
   </motion.section>
 );
 
+const SHOW_TESTIMONIALS = false;
+const SHOW_BLOG = false;
+
 const PublicHome = () => (
   <GlassPage>
     <Hero />
     <About />
     <Services />
     <Featured />
-    <Testimonials />
-    <Blog />
+    {/* Testimonials and Blog show placeholder text until real reviews and
+        posts exist, so they stay hidden. Set these to true to show them. */}
+    {SHOW_TESTIMONIALS && <Testimonials />}
+    {SHOW_BLOG && <Blog />}
   </GlassPage>
 );
 
