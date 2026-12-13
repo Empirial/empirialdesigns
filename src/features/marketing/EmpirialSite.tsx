@@ -1,12 +1,33 @@
-import { FormEvent, useState, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Bot, Check, ChevronDown, Code2, Globe2, Megaphone, Menu, MessageCircle, ShieldCheck, ShoppingCart, Smartphone, X } from 'lucide-react';
+import { FormEvent, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  Check,
+  Code2,
+  Globe2,
+  Lightbulb,
+  MapPin,
+  Megaphone,
+  MessageCircle,
+  Rocket,
+  ShieldCheck,
+  ShoppingCart,
+  Smartphone,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import heroImg from '@/assets/Brand ID/generated/empirial-hero.webp';
 import humanRobot from '@/assets/Brand ID/generated/empirial-human-robot.webp';
 import workspace from '@/assets/Brand ID/generated/empirial-workspace.webp';
-import brandBoard from '@/assets/Brand ID/generated/empirial-brand-stage.webp';
-// Real above-the-fold screenshots of each live client site — captured with
-// Playwright, replacing the shared stock-art pool below as the curated
-// fallback PortfolioCoverflow shows when a live og:image isn't available.
+import brandStage from '@/assets/Brand ID/generated/empirial-brand-stage.webp';
+import aiImg from '@/assets/Brand ID/generated/empirial-ai-automation.webp';
+import portfolioImg from '@/assets/Brand ID/generated/empirial-portfolio.webp';
+import geometricBg from '@/assets/Brand ID/generated/empirial-geometric-bg.webp';
+import robotCloseup from '@/assets/Brand ID/generated/empirial-robot-closeup.webp';
+// Real above-the-fold screenshots of each live client site.
 import smiteTradeHero from '@/assets/portfolio/smite-trade-hero.jpg';
 import mrpdfHero from '@/assets/portfolio/mrpdf-hero.jpg';
 import careergateHero from '@/assets/portfolio/careergate-hero.jpg';
@@ -29,7 +50,9 @@ import empirialAttorneysHero from '@/assets/portfolio/empirial-attorneys-hero.jp
 import missEmpirialSaHero from '@/assets/portfolio/miss-empirial-sa-hero.jpg';
 import siyaleleProjectsHero from '@/assets/portfolio/siyalele-projects-hero.jpg';
 import pitchlyHero from '@/assets/portfolio/pitchly-hero.jpg';
-import breakfastHamperPoster from '@/assets/portfolio-archive/Breakfast Hamper BW.png';
+// The file is named "Breakfast Hamper" but the artwork is the Children's
+// Lunch Pack poster, so it is titled by what it shows.
+import lunchPackPoster from '@/assets/portfolio-archive/Breakfast Hamper BW.png';
 import genesisNailsPoster from '@/assets/portfolio-archive/Genesis & Her Nails (2).png';
 import gudaniDrivingPoster from '@/assets/portfolio-archive/Gudani Driving School.png';
 import menuPoster from '@/assets/portfolio-archive/Our Menu (3).pdf.png';
@@ -38,74 +61,41 @@ import posterOne from '@/assets/portfolio-archive/1.jpg';
 import posterTwo from '@/assets/portfolio-archive/2.jpg';
 import posterThree from '@/assets/portfolio-archive/3.jpg';
 import posterFour from '@/assets/portfolio-archive/4.jpg';
-import posterFive from '@/assets/portfolio-archive/5.jpg';
-import BrandIcon from '@/components/BrandIcon';
 import PortfolioCoverflow from '@/features/marketing/components/PortfolioCoverflow';
+import {
+  Chip,
+  CtaBand,
+  GlassPage,
+  Heading,
+  PageHero,
+  WHATSAPP,
+  WhatsAppButton,
+  card,
+  darkButton,
+  display,
+  fadeUp,
+  glass,
+  lightButton,
+  press,
+} from '@/features/marketing/components/GlassSite';
 import { useSeo, type ProvinceCopy } from '@/features/marketing/lib/seo';
 
-const purple = 'text-[#a855f7]';
-
-const Logo = () => (
-  <Link to="/" className="flex items-center gap-3" aria-label="EMPIRIAL home">
-    <BrandIcon size={36} />
-    <span className="text-sm font-semibold tracking-[.36em] text-white">EMPIRIAL</span>
-  </Link>
-);
-
-export const SiteNavigation = () => {
-  const [open, setOpen] = useState(false);
-  const location = useLocation();
-  const items = [['Services', '/services'], ['Portfolio', '/portfolio'], ['About', '/about'], ['Contact', '/contact']];
-  return <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
-    {/* grid-cols-[1fr_auto_1fr] keeps the link group visually centered in
-        the bar regardless of how wide the logo vs. Staff/Sign In side is —
-        a plain flex justify-between can't center a middle group like that.
-        Below md:, the middle links div is display:none, which removes it
-        from grid auto-placement entirely (a display:none box isn't a grid
-        item) — without explicit col-start-* on the other two, the logo and
-        hamburger get shoved into columns 1 and 2 instead of 1 and 3, leaving
-        the hamburger stranded left of an empty column instead of flush right. */}
-    <nav className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-2xl border border-white/10 bg-[#07070c]/80 px-5 py-4 shadow-2xl backdrop-blur-xl">
-      <div className="col-start-1 justify-self-start"><Logo /></div>
-      <div className="col-start-2 hidden items-center gap-7 md:flex">
-        {items.map(([label, href]) => <Link key={href} to={href} className={`text-sm transition ${location.pathname === href ? 'text-white' : 'text-white/55 hover:text-white'}`}>{label}</Link>)}
-      </div>
-      <div className="col-start-3 flex items-center justify-self-end gap-3">
-        {/* /staff is a real in-app route (StaffPortal, mounted in App.tsx) —
-            plain <Link>, same as every other nav item. */}
-        <div className="hidden items-center gap-3 md:flex">
-          <Link to="/staff" className="rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/80 transition hover:border-white/30 hover:text-white">Staff</Link>
-          <Link to="/auth" className="rounded-full bg-[#8138ff] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(129,56,255,.4)] transition hover:bg-[#9858ff]">Sign In <ArrowRight className="ml-1 inline h-4 w-4" /></Link>
-        </div>
-        <button className="text-white md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X /> : <Menu />}</button>
-      </div>
-      {open && <div className="absolute inset-x-3 top-16 rounded-2xl border border-white/10 bg-[#0d0d15] p-4 md:hidden">{items.map(([label, href]) => <Link onClick={() => setOpen(false)} key={href} to={href} className="block border-b border-white/5 px-3 py-3 text-white/75 last:border-0">{label}</Link>)}<Link onClick={() => setOpen(false)} to="/staff" className="mt-3 block rounded-full border border-white/15 px-3 py-3 text-center font-semibold text-white/80">Staff</Link><Link onClick={() => setOpen(false)} to="/auth" className="mt-3 block rounded-full bg-[#8138ff] px-3 py-3 text-center font-semibold text-white">Sign In</Link></div>}
-    </nav>
-  </header>;
-};
-
-export const SiteFooter = () => <footer className="border-t border-white/10 bg-[#050508] px-6 py-14">
-  <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.3fr_.8fr_.8fr_.9fr_1.1fr]">
-    <div><Logo /><p className="mt-5 max-w-xs text-sm leading-6 text-white/45">Intelligent digital solutions that move ambitious businesses forward.</p></div>
-    <div><p className="mb-4 text-xs uppercase tracking-[.2em] text-white/40">Explore</p><div className="grid gap-3 text-sm text-white/65"><Link to="/services">Services</Link><Link to="/portfolio">Portfolio</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link></div></div>
-    <div><p className="mb-4 text-xs uppercase tracking-[.2em] text-white/40">Capabilities</p><div className="grid gap-3 text-sm text-white/65"><span>Web & apps</span><span>AI automation</span><span>Brand systems</span><span>Growth</span></div></div>
-    {/* Province SEO landing pages — see src/features/marketing/data/provinces.mjs.
-        These have no other on-site link, so this is what gives Google an
-        internal-link path to them instead of relying on the sitemap alone. */}
-    <div><p className="mb-4 text-xs uppercase tracking-[.2em] text-white/40">We also serve</p><div className="grid gap-3 text-sm text-white/65"><Link to="/web-design-limpopo">Limpopo</Link><Link to="/web-design-mpumalanga">Mpumalanga</Link><Link to="/web-design-gauteng">Gauteng</Link></div></div>
-    <div><p className="mb-4 text-xs uppercase tracking-[.2em] text-white/40">Start a conversation</p><p className="text-sm text-white/70">hello@empirialdesigns.com</p><p className="mt-2 text-sm text-white/45">Makhado (Louis Trichardt), Limpopo</p><a href="https://wa.me/27651859143" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#b56cff]">WhatsApp us <ArrowRight className="h-4 w-4" /></a></div>
-  </div>
-  <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 pt-6 text-xs text-white/35">© 2026 EMPIRIAL. All rights reserved.</div>
-</footer>;
-
-const Page = ({ children }: { children: ReactNode }) => <div className="min-h-screen bg-[#050508] text-white"><SiteNavigation /><main>{children}</main><SiteFooter /></div>;
-const Eyebrow = ({ children }: { children: ReactNode }) => <p className="mb-4 text-xs font-semibold uppercase tracking-[.24em] text-[#b56cff]">{children}</p>;
+// Inner pages of the public site (Services, Portfolio, About, Contact and the
+// province pages), in the same glass panel layout as the home page.
 
 // Mirrors EmpirialDesigns_Service_Packages.pdf (the real, current service
-// catalogue) exactly — same six services, same feature labels, same tier
-// names — so the public Services page matches what's actually being sold
-// instead of drifting from its own separate copy.
-const services = [
+// catalogue): same six services, same feature labels, same tier names.
+type Service = {
+  icon: typeof Globe2;
+  title: string;
+  cadence: string;
+  text: string;
+  includes?: string;
+  features: string[];
+  tiers?: { name: string; blurb: string }[];
+};
+
+const services: Service[] = [
   {
     icon: Globe2,
     title: 'Business Website',
@@ -117,7 +107,8 @@ const services = [
     icon: ShoppingCart,
     title: 'E-Commerce Website',
     cadence: 'Once-off',
-    text: 'Sell online, 24/7. Includes everything in the Business Website, plus:',
+    text: 'Sell online, 24/7.',
+    includes: 'Everything in the Business Website, plus',
     features: ['Catalog', 'Payments', 'Receipts', 'Owner Dashboard', 'Checkout'],
   },
   {
@@ -138,7 +129,7 @@ const services = [
     icon: Bot,
     title: 'AI Automation',
     cadence: 'Monthly',
-    text: 'Custom AI agents built to do real work — for businesses and individuals.',
+    text: 'Custom AI agents built to do real work, for businesses and individuals.',
     features: [],
     tiers: [
       { name: 'Starter', blurb: 'One task, automated' },
@@ -153,140 +144,173 @@ const services = [
     text: 'Get found, stay visible.',
     features: [],
     tiers: [
-      { name: 'Package ①', blurb: 'Get found on Google' },
-      { name: 'Package ②', blurb: 'Steady growth' },
-      { name: 'Package ③', blurb: 'Full management' },
+      { name: 'Package 1', blurb: 'Get found on Google' },
+      { name: 'Package 2', blurb: 'Steady growth' },
+      { name: 'Package 3', blurb: 'Full management' },
     ],
   },
 ];
 
-const Process = () => <section className="mx-auto max-w-7xl px-6 py-24"><Eyebrow>Our approach</Eyebrow><div className="grid gap-10 md:grid-cols-[.8fr_1.2fr]"><h2 className="text-4xl font-semibold tracking-tight md:text-5xl">Strategy. Design. Build. <span className={purple}>Scale.</span></h2><div className="grid gap-5 sm:grid-cols-4">{[['01','Discover','We learn your goals, audience, and opportunity.'],['02','Design','We shape the right experience and visual system.'],['03','Build','We create clean, fast, robust digital products.'],['04','Scale','We launch, optimise, and help you grow.']].map(([n,t,d]) => <div key={n} className="group border-t border-white/15 pt-4 transition duration-300 hover:border-[#b56cff]/60"><span className="text-sm tabular-nums text-[#b56cff]">{n}</span><h3 className="mt-5 font-semibold">{t}</h3><p className="mt-2 text-sm leading-6 text-white/45">{d}</p></div>)}</div></div></section>;
+const IconBubble = ({ icon: Icon, size = 'md' }: { icon: typeof Globe2; size?: 'md' | 'lg' }) => (
+  <span
+    className={`grid shrink-0 place-items-center rounded-full bg-white shadow-[0_4px_14px_rgba(27,16,48,.12)] ${
+      size === 'lg' ? 'h-14 w-14' : 'h-12 w-12'
+    }`}
+  >
+    <Icon className={`${size === 'lg' ? 'h-6 w-6' : 'h-[22px] w-[22px]'} text-[#111]`} />
+  </span>
+);
 
-const ServiceCard = ({
-  service,
-  index,
-}: {
-  service: (typeof services)[number];
-  index: number;
-}) => {
-  const Icon = service.icon;
+const ServiceCard = ({ service, index }: { service: Service; index: number }) => {
   const recurring = service.cadence === 'Monthly';
   return (
-    <div className="group relative grid gap-6 rounded-2xl border border-white/10 bg-white/[.03] p-7 transition duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[.05] hover:shadow-[0_20px_55px_-28px_rgba(129,56,255,.55)] md:grid-cols-[80px_1fr_auto] md:items-start">
-      <div className="grid h-14 w-14 place-items-center rounded-xl bg-[#7c2cff]/15 text-[#b56cff] transition duration-300 group-hover:bg-[#7c2cff]/25">
-        <Icon />
+    <div className={`${card} flex flex-col p-6 sm:p-7`}>
+      <div className="flex items-start justify-between gap-4">
+        <IconBubble icon={service.icon} size="lg" />
+        <span
+          className={`rounded-full px-3 py-1 text-[12px] font-medium ${
+            recurring ? 'bg-[#efe8ff] text-[#5b21b6]' : 'bg-[#ecebf1] text-[#4a4656]'
+          }`}
+        >
+          {service.cadence}
+        </span>
       </div>
-      <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-xs tabular-nums text-[#b56cff]">0{index + 1}</p>
-          <h2 className="text-2xl font-semibold">{service.title}</h2>
-          <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide ${recurring ? 'border-[#8138ff]/40 bg-[#8138ff]/15 text-[#c9a3ff]' : 'border-white/10 bg-white/5 text-white/45'}`}>{service.cadence}</span>
+      <p className="mt-6 text-xs font-semibold tabular-nums text-[#7c3aed]">0{index + 1}</p>
+      <h3 className={`${display} mt-1 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#111]`}>{service.title}</h3>
+      <p className="mt-2 text-[15px] leading-[1.7] text-[#4a4656]">{service.text}</p>
+      {service.includes ? <p className="mt-4 text-[13px] font-semibold text-[#111]">{service.includes}:</p> : null}
+      {service.features.length > 0 ? (
+        <ul className={`${service.includes ? 'mt-2' : 'mt-4'} flex flex-wrap gap-2`}>
+          {service.features.map((f) => (
+            <li key={f} className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f2f7] px-3 py-1.5 text-[13px] text-[#2a2733]">
+              <Check className="h-3.5 w-3.5 text-[#7c3aed]" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {service.tiers ? (
+        <div className="mt-4 grid gap-2 sm:grid-cols-3">
+          {service.tiers.map((tier) => (
+            <div key={tier.name} className="rounded-[16px] bg-[#f3f2f7] px-3.5 py-3">
+              <p className="text-[13px] font-semibold text-[#111]">{tier.name}</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-[#5d5968]">{tier.blurb}</p>
+            </div>
+          ))}
         </div>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">{service.text}</p>
-        {service.features.length > 0 ? (
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {service.features.map((f) => (
-              <li key={f} className="rounded-lg border border-white/10 bg-white/[.02] px-3 py-1.5 text-xs text-white/60 transition duration-200 hover:border-white/20 hover:bg-white/[.06] hover:text-white/80">{f}</li>
-            ))}
-          </ul>
-        ) : null}
-        {service.tiers ? (
-          <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            {service.tiers.map((tier) => (
-              <div key={tier.name} className="rounded-lg border border-white/10 bg-white/[.02] px-3 py-2.5 transition duration-200 hover:border-[#8138ff]/40 hover:bg-white/[.04]">
-                <p className="text-xs font-semibold text-white">{tier.name}</p>
-                <p className="mt-0.5 text-xs text-white/45">{tier.blurb}</p>
-              </div>
-            ))}
-          </div>
-        ) : null}
+      ) : null}
+      <div className="mt-auto pt-6">
+        <Link to="/contact" className={`inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
+          Discuss this <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
-      <Link
-        to="/contact"
-        className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-white/70 transition duration-200 hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8138ff]/60 md:self-center"
-      >
-        Discuss this <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-      </Link>
     </div>
   );
 };
 
-const ServiceGroup = ({
-  label,
-  blurb,
-  items,
-  startIndex,
-}: {
-  label: string;
-  blurb: string;
-  items: typeof services;
-  startIndex: number;
-}) => (
-  <div className="mb-14 last:mb-0">
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
-      <h2 className="text-sm font-semibold uppercase tracking-[.2em] text-white/50">{label}</h2>
-      <p className="text-sm text-white/40">{blurb}</p>
-    </div>
-    <div className="grid gap-4 xl:grid-cols-2">
-      {items.map((service, i) => <ServiceCard key={service.title} service={service} index={startIndex + i} />)}
-    </div>
-  </div>
-);
+const steps: [string, string, string, typeof Globe2][] = [
+  ['01', 'Discover', 'We learn your goals, your customers and what you need first.', Lightbulb],
+  ['02', 'Design', 'We shape the look, the pages and how people will use it.', Sparkles],
+  ['03', 'Build', 'We create clean, fast and secure products and test them well.', Code2],
+  ['04', 'Scale', 'We launch, keep improving and help you grow.', Rocket],
+];
 
-const ServicesCta = () => (
-  <section className="mx-auto max-w-7xl px-6 pb-28">
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[.03] px-8 py-14 text-center sm:px-16">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(129,56,255,.22),transparent_55%)]" />
-      <Eyebrow>Next step</Eyebrow>
-      <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Tell us which service fits, and we'll shape the rest with you.</h2>
-      <p className="mx-auto mt-4 max-w-xl text-white/55">A short call or message is usually enough to work out scope, timeline, and price.</p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-        <Link
-          to="/contact"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#8138ff] px-6 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(129,56,255,.35)] transition duration-200 hover:bg-[#9858ff] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8138ff]/60"
-        >
-          Start a conversation <ArrowRight className="h-4 w-4" />
-        </Link>
-        <a
-          href="https://wa.me/27651859143"
-          className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 transition duration-200 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-        >
-          WhatsApp us
-        </a>
+const Process = () => (
+  <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+    <div className="grid gap-6 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+      <div>
+        <Chip>How we work</Chip>
+        <Heading className="mt-4">
+          Strategy. Design.
+          <br />
+          Build. Scale.
+        </Heading>
       </div>
+      <p className="max-w-[460px] text-[15px] leading-[1.7] text-[#4a4656] lg:justify-self-end">
+        Every project follows the same four steps, so you always know what is happening and what comes next.
+      </p>
     </div>
-  </section>
+    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {steps.map(([n, title, text, Icon]) => (
+        <div key={n} className={`${card} p-6`}>
+          <div className="flex items-center justify-between">
+            <IconBubble icon={Icon} />
+            <span className={`${display} text-[28px] font-semibold tracking-[-0.03em] text-[#d9d4e6]`}>{n}</span>
+          </div>
+          <h3 className={`${display} mt-6 text-[20px] font-semibold tracking-[-0.02em] text-[#111]`}>{title}</h3>
+          <p className="mt-2 text-[14px] leading-[1.7] text-[#5d5968]">{text}</p>
+        </div>
+      ))}
+    </div>
+  </motion.section>
 );
 
 export const ServicesPage = () => {
   const onceOff = services.filter((s) => s.cadence.startsWith('Once-off'));
   const ongoing = services.filter((s) => s.cadence === 'Monthly');
   return (
-    <Page>
-      <section className="relative overflow-hidden px-6 pb-20 pt-36">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_20%,rgba(102,32,204,.28),transparent_40%),linear-gradient(180deg,#090811_0%,#050508_85%)]" />
-        <div className="mx-auto max-w-7xl">
-          <Eyebrow>Capabilities</Eyebrow>
-          <h1 className="max-w-4xl text-5xl font-semibold tracking-tight sm:text-7xl">Digital solutions built for <span className={purple}>ambitious businesses.</span></h1>
-          <p className="mt-7 max-w-2xl text-lg leading-8 text-white/55">From your first landing page to the systems that run your growth, EMPIRIAL brings strategy, design, and technology together.</p>
+    <GlassPage>
+      <PageHero
+        image={aiImg}
+        imagePos="object-[70%_center]"
+        chip="Our Services"
+        title="Digital solutions built for"
+        accent="growing businesses"
+        intro="From your first website to the apps and systems that run your business, we bring design and technology together."
+      >
+        <Link to="/contact" className={lightButton}>
+          Start a project <ArrowRight className="h-[18px] w-[18px]" />
+        </Link>
+        <WhatsAppButton />
+      </PageHero>
+
+      <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Chip>Built once</Chip>
+            <Heading className="mt-4">Projects we build and hand over</Heading>
+          </div>
+          <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">A fixed scope, delivered, launched and handed over to you.</p>
         </div>
-      </section>
-      <section className="mx-auto max-w-7xl px-6 pb-24">
-        <ServiceGroup label="Built once" blurb="A fixed-scope project, delivered and handed over." items={onceOff} startIndex={0} />
-        <ServiceGroup label="Ongoing" blurb="Work that keeps running — and improving — every month." items={ongoing} startIndex={onceOff.length} />
-      </section>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {onceOff.map((service, i) => (
+            <ServiceCard key={service.title} service={service} index={i} />
+          ))}
+        </div>
+      </motion.section>
+
+      <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Chip>Monthly</Chip>
+            <Heading className="mt-4">Support that keeps working</Heading>
+          </div>
+          <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">Ongoing work that runs and improves every month.</p>
+        </div>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {ongoing.map((service, i) => (
+            <ServiceCard key={service.title} service={service} index={onceOff.length + i} />
+          ))}
+        </div>
+      </motion.section>
+
       <Process />
-      <ServicesCta />
-    </Page>
+
+      <CtaBand
+        title="Tell us which service fits, and we will shape the rest with you."
+        text="A short call or message is usually enough to work out the scope, timeline and price."
+      />
+    </GlassPage>
   );
 };
 
-const projects = [
+type Project = { title: string; category: string; type: string; image: string; url?: string };
+
+const projects: Project[] = [
   { title: 'Smite Trade', category: 'Websites', type: 'Trading platform · Website · Product design', image: smiteTradeHero, url: 'https://smitetrade.co.za' },
   { title: 'MrPDF', category: 'Apps', type: 'Document platform · Website · App', image: mrpdfHero, url: 'https://mrpdf.co.za' },
   { title: 'CareerGate', category: 'Websites', type: 'Career platform · Website · Digital experience', image: careergateHero, url: 'https://careergate.co.za' },
-  { title: 'Pitchly AI', category: 'AI & Automation', type: 'AI product · Website · Systems', image: workspace },
-  { title: 'EMPIRIAL', category: 'Branding', type: 'Brand identity · Digital studio', image: brandBoard },
+  { title: 'Pitchly', category: 'AI & Automation', type: 'AI product · Website · App', image: pitchlyHero, url: 'https://pitchly-5e336.web.app' },
   { title: 'Zion', category: 'Websites', type: 'Trading platform · Product design', image: zionHero, url: 'https://apex-905a6.web.app/' },
   { title: 'Samtambani', category: 'Websites', type: 'Business website · Digital experience', image: samtambaniHero, url: 'https://samtambani.netlify.app' },
   { title: 'Little Saints', category: 'Websites', type: 'Business website · Brand experience', image: littleSaintsHero, url: 'https://littlesaints.co.za' },
@@ -305,57 +329,331 @@ const projects = [
   { title: 'Empirial Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: empirialAttorneysHero, url: 'https://empirialattorney.netlify.app/' },
   { title: 'Miss Empirial SA', category: 'Branding', type: 'Personal brand · Campaign website', image: missEmpirialSaHero, url: 'https://missempirialsa.netlify.app' },
   { title: 'Siyalele Projects', category: 'Websites', type: 'Business website · Project showcase', image: siyaleleProjectsHero, url: 'https://siyaleleprojects.netlify.app' },
-  { title: 'Pitchly', category: 'AI & Automation', type: 'AI product · Firebase app', image: pitchlyHero, url: 'https://pitchly-5e336.web.app' },
 ];
 
-const posterDesigns = [
-  { title: 'Breakfast Hamper', category: 'Poster Design', type: 'Campaign poster · Food & hospitality', image: breakfastHamperPoster },
-  { title: 'Genesis & Her Nails', category: 'Poster Design', type: 'Promotional poster · Beauty', image: genesisNailsPoster },
+const posterDesigns: Project[] = [
+  { title: "Children's Lunch Pack", category: 'Poster Design', type: 'Promotional poster · Food', image: lunchPackPoster },
+  { title: 'Genesis & Her Nails', category: 'Poster Design', type: 'Price list poster · Beauty', image: genesisNailsPoster },
   { title: 'Gudani Driving School', category: 'Poster Design', type: 'Promotional poster · Education', image: gudaniDrivingPoster },
   { title: 'Our Menu', category: 'Poster Design', type: 'Menu design · Food & hospitality', image: menuPoster },
   { title: 'Website Design', category: 'Poster Design', type: 'Campaign poster · Digital services', image: websiteDesignPoster },
-  { title: 'Campaign One', category: 'Poster Design', type: 'Social campaign · Visual design', image: posterOne },
-  { title: 'Campaign Two', category: 'Poster Design', type: 'Social campaign · Visual design', image: posterTwo },
-  { title: 'Campaign Three', category: 'Poster Design', type: 'Social campaign · Visual design', image: posterThree },
-  { title: 'Campaign Four', category: 'Poster Design', type: 'Social campaign · Visual design', image: posterFour },
-  { title: 'Campaign Five', category: 'Poster Design', type: 'Social campaign · Visual design', image: posterFive },
+  { title: 'TT Resellers: Arthur Ford', category: 'Poster Design', type: 'Product poster · Fragrance', image: posterOne },
+  { title: 'TT Resellers: Arthur Ford, blue', category: 'Poster Design', type: 'Product poster · Fragrance', image: posterTwo },
+  { title: 'TT Resellers: Exclusive Range', category: 'Poster Design', type: 'Product range poster · Body care', image: posterThree },
+  { title: 'TT Resellers: Exclusive Range, blue', category: 'Poster Design', type: 'Product range poster · Body care', image: posterFour },
 ];
+
+const filters = ['All', 'Websites', 'Apps', 'AI & Automation', 'Branding', 'E-commerce'];
+
+const ProjectCard = ({ project }: { project: Project }) => (
+  <a
+    href={project.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={`group block overflow-hidden ${card} p-2 ${press}`}
+  >
+    <div className="overflow-hidden rounded-[18px]">
+      <img
+        src={project.image}
+        alt={`${project.title} website`}
+        loading="lazy"
+        className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+      />
+    </div>
+    <div className="flex items-start justify-between gap-3 px-3 pb-3 pt-4">
+      <div className="min-w-0">
+        <h3 className={`${display} truncate text-[18px] font-semibold tracking-[-0.02em] text-[#111]`}>{project.title}</h3>
+        <p className="mt-1 line-clamp-1 text-[13px] text-[#6b6778]">{project.type}</p>
+      </div>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#111] text-white transition-transform duration-200 group-hover:rotate-45">
+        <ArrowUpRight className="h-4 w-4" />
+      </span>
+    </div>
+  </a>
+);
 
 export const PortfolioPage = () => {
   const [filter, setFilter] = useState('All');
-  const filters = ['All', 'Websites', 'Apps', 'AI & Automation', 'Branding', 'E-commerce'];
-  const visibleProjects = filter === 'All' ? projects : projects.filter((project) => project.category === filter);
+  const visible = filter === 'All' ? projects : projects.filter((p) => p.category === filter);
 
-  return <Page>
-    <section className="px-6 pb-10 pt-36 text-center">
-      <div className="mx-auto max-w-2xl"><h1 className="text-5xl font-semibold tracking-tight sm:text-7xl">Portfolio</h1><p className="mt-5 text-lg leading-8 text-white/55">Explore work built by <span className={purple}>EMPIRIAL</span> across industries.</p></div>
-      <div className="mx-auto mt-8 flex max-w-fit flex-wrap justify-center gap-1.5 rounded-full border border-white/10 bg-white/[.025] p-1.5" aria-label="Filter portfolio projects">{filters.map((item) => <button key={item} onClick={() => setFilter(item)} className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${filter === item ? 'bg-[#8138ff] text-white shadow-[0_0_20px_rgba(129,56,255,.25)]' : 'text-white/50 hover:bg-white/10 hover:text-white'}`}>{item}</button>)}</div>
-    </section>
-    <section className="pb-24 pt-8"><PortfolioCoverflow projects={visibleProjects} /></section>
-    <section className="border-t border-white/10 bg-white/[.015] py-24">
-      <div className="mx-auto mb-10 max-w-7xl px-6"><Eyebrow>Poster design</Eyebrow><div className="max-w-2xl"><h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Campaigns made to <span className={purple}>stand out.</span></h2><p className="mt-4 text-lg leading-8 text-white/55">A selection of promotional posters, menu layouts and social campaigns designed for real businesses.</p></div></div>
-      <PortfolioCoverflow projects={posterDesigns} layout="poster" />
-    </section>
-  </Page>;
+  return (
+    <GlassPage>
+      <PageHero
+        image={portfolioImg}
+        imagePos="object-[70%_center]"
+        chip="Our Portfolio"
+        title="Work built for"
+        accent="real businesses"
+        intro={`${projects.length} live websites, apps and platforms we designed and built, plus posters and campaigns.`}
+      >
+        <a href="#projects" className={lightButton}>
+          See the projects <ArrowRight className="h-[18px] w-[18px]" />
+        </a>
+        <WhatsAppButton label="Start yours on WhatsApp" />
+      </PageHero>
+
+      <motion.section {...fadeUp} id="projects" className={`${glass} scroll-mt-4 p-6 sm:p-10`}>
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <Chip>Websites and apps</Chip>
+            <Heading className="mt-4">Featured Creations</Heading>
+          </div>
+          <div className="flex max-w-full flex-wrap gap-1 rounded-[22px] bg-[#e6e4ec]/80 p-1.5" role="group" aria-label="Filter projects">
+            {filters.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setFilter(item)}
+                aria-pressed={filter === item}
+                className={`rounded-full px-4 py-2 text-[13px] font-medium ${press} ${
+                  filter === item ? 'bg-[#111] text-white' : 'text-[#2a2733] hover:bg-white/80'
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((project) => (
+            <ProjectCard key={project.title} project={project} />
+          ))}
+        </div>
+      </motion.section>
+
+      <motion.section
+        {...fadeUp}
+        className="relative isolate overflow-hidden rounded-[30px] bg-[#0b0a12] py-10 shadow-[0_30px_70px_-30px_rgba(27,16,48,.6)] sm:py-12"
+      >
+        <img src={geometricBg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_20%,rgba(129,56,255,.35),transparent_45%),linear-gradient(180deg,rgba(11,10,18,.75),rgba(11,10,18,.95))]" />
+        <div className="mb-8 px-6 sm:px-10">
+          <Chip dark>Poster design</Chip>
+          <h2 className={`${display} mt-5 text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[48px]`}>
+            Campaigns made to stand out
+          </h2>
+          <p className="mt-4 max-w-[520px] text-[16px] leading-[1.7] text-white/75">
+            Promotional posters, menus and price lists designed for real businesses.
+          </p>
+        </div>
+        <PortfolioCoverflow projects={posterDesigns} layout="poster" />
+      </motion.section>
+
+      <CtaBand title="Want your business here next?" text="Tell us what you want to build and we will show you how we would do it." />
+    </GlassPage>
+  );
 };
 
-export const AboutPage = () => <Page><section className="px-6 pb-24 pt-36"><div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_.9fr]"><div><Eyebrow>About EMPIRIAL</Eyebrow><h1 className="text-5xl font-semibold tracking-tight sm:text-7xl">Building intelligent digital <span className={purple}>businesses.</span></h1><p className="mt-7 max-w-xl text-lg leading-8 text-white/55">EMPIRIAL exists to help ambitious people turn good ideas into clear, credible, useful digital experiences.</p></div><img src={humanRobot} alt="Human and EMPIRIAL robot collaborating" className="aspect-[4/3] w-full max-w-xl rounded-2xl object-cover" /></div></section><section className="mx-auto grid max-w-7xl gap-12 border-t border-white/10 px-6 py-24 lg:grid-cols-2"><div><Eyebrow>Your story, made digital</Eyebrow><h2 className="text-4xl font-semibold">The best work sits where <span className={purple}>human thinking</span> meets useful technology.</h2></div><div className="space-y-5 text-white/55"><p className="leading-8">We started EMPIRIAL because too many businesses are forced to choose between beautiful design and technology that works. We believe the best digital products need both.</p><p className="leading-8">Our job is to bring clarity to complex ideas, create experiences people trust, and build systems that help your business keep moving after launch.</p></div></section><section className="mx-auto max-w-7xl px-6 pb-24"><img src={workspace} alt="EMPIRIAL futuristic workspace" className="mb-8 h-72 w-full rounded-2xl object-cover opacity-80" /><div className="grid gap-4 md:grid-cols-4">{[['01','Ideas into reality.'],['02','Human + AI connection.'],['03','Signal of intelligence.'],['04','Forward momentum.']].map(([n,t]) => <div key={n} className="rounded-2xl border border-white/10 p-6"><p className="text-sm text-[#b56cff]">{n}</p><p className="mt-14 text-lg font-semibold">{t}</p></div>)}</div></section></Page>;
+const values: [string, string, string, typeof Globe2][] = [
+  ['01', 'Ideas into reality', 'We turn rough ideas into clear, working products.', Lightbulb],
+  ['02', 'Human + AI connection', 'People-first design, powered by smart technology.', Users],
+  ['03', 'Built to last', 'Clean, secure code that keeps working after launch.', ShieldCheck],
+  ['04', 'Forward momentum', 'We keep improving, so your business keeps moving.', Rocket],
+];
 
-// Shared field styling for the contact form below. Was a bare `.form-input`
-// class with no CSS behind it anywhere in the codebase — every input
-// rendered with no border/padding/background, and because each <label> had
-// no display/gap rule either, the label text and the (invisible-but-present)
-// input box occupied the same inline flow and visually overlapped.
-const formInputCls = 'w-full rounded-lg border border-white/10 bg-white/[.04] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#8138ff]/60 focus:bg-white/[.07]';
-const formLabelCls = 'flex flex-col gap-1.5 text-sm text-white/65';
+export const AboutPage = () => (
+  <GlassPage>
+    <PageHero
+      image={humanRobot}
+      imagePos="object-[65%_center]"
+      chip="About Us"
+      title="Building intelligent digital"
+      accent="businesses"
+      intro="Empirial Designs helps ambitious people turn good ideas into clear, credible and useful digital products."
+    >
+      <Link to="/portfolio" className={lightButton}>
+        View our work <ArrowRight className="h-[18px] w-[18px]" />
+      </Link>
+      <WhatsAppButton />
+    </PageHero>
 
-export const ContactPage = () => { const [sent,setSent] = useState(false); const submit = (e: FormEvent) => { e.preventDefault(); setSent(true); }; return <Page><section className="px-6 pb-24 pt-36"><div className="mx-auto max-w-7xl"><div className="max-w-3xl"><Eyebrow>Start a conversation</Eyebrow><h1 className="text-5xl font-semibold tracking-tight sm:text-7xl">Let's build something <span className={purple}>incredible.</span></h1><p className="mt-7 text-lg leading-8 text-white/55">Tell us what you are working towards and we will help you work out the smartest next step.</p></div><div className="mt-16 grid gap-12 lg:grid-cols-[1fr_.55fr]"><form onSubmit={submit} className="rounded-2xl border border-white/10 bg-white/[.03] p-6 sm:p-8"><div className="grid gap-5 sm:grid-cols-2"><label className={formLabelCls}>Name<input required className={formInputCls} /></label><label className={formLabelCls}>Company<input className={formInputCls} /></label><label className={formLabelCls}>Email<input required type="email" className={formInputCls} /></label><label className={formLabelCls}>Phone<input className={formInputCls} /></label></div><label className={`mt-5 ${formLabelCls}`}>Budget<select className={formInputCls}><option>Let's discuss</option><option>R10k – R25k</option><option>R25k – R50k</option><option>R50k+</option></select></label><label className={`mt-5 ${formLabelCls}`}>Project description<textarea required rows={5} className={`${formInputCls} resize-none`} placeholder="What are you trying to build or improve?" /></label><button className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#8138ff] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#8138ff]/85 active:scale-[0.98]">{sent ? 'Enquiry received' : 'Send enquiry'}{sent ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}</button>{sent && <p className="mt-4 text-sm text-[#b56cff]">Thank you — we will be in touch soon.</p>}</form><div className="space-y-8"><div><ShieldCheck className="mb-4 text-[#b56cff]" /><h2 className="text-xl font-semibold">A clear next step</h2><p className="mt-3 text-sm leading-7 text-white/50">We will review your brief, ask the important questions, and recommend a practical way forward.</p></div><div><MessageCircle className="mb-4 text-[#b56cff]" /><h2 className="text-xl font-semibold">Prefer WhatsApp?</h2><p className="mt-3 text-sm leading-7 text-white/50">Reach us directly for a quick conversation about your project.</p><a href="https://wa.me/27651859143" className="mt-4 inline-block text-sm font-semibold text-[#b56cff]">Message EMPIRIAL <ArrowRight className="ml-1 inline h-4 w-4" /></a></div><div><Globe2 className="mb-4 text-[#b56cff]" /><h2 className="text-xl font-semibold">Based in South Africa</h2><p className="mt-3 text-sm leading-7 text-white/50">Working remotely with ambitious businesses locally and globally.</p></div></div></div></div></section></Page>; };
+    <motion.section {...fadeUp} className={`${glass} grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1.05fr_.95fr]`}>
+      <div>
+        <Chip>Our story</Chip>
+        <Heading className="mt-5">Where human thinking meets useful technology</Heading>
+        <div className="mt-5 space-y-4 text-[15px] leading-[1.7] text-[#4a4656]">
+          <p>
+            We started Empirial Designs because too many businesses are forced to choose between good design and technology that works. We believe the best digital products need both.
+          </p>
+          <p>
+            Our job is to bring clarity to complex ideas, create experiences people trust, and build systems that keep your business moving after launch.
+          </p>
+        </div>
+        <div className="mt-8 flex flex-wrap gap-8">
+          {[
+            ['20+', 'Projects in our portfolio'],
+            ['3', 'Provinces served'],
+            ['6', 'Services under one roof'],
+          ].map(([value, text]) => (
+            <div key={text}>
+              <p className={`${display} text-[38px] font-semibold leading-none tracking-[-0.03em] text-[#111]`}>{value}</p>
+              <p className="mt-1.5 text-[13px] text-[#6b6778]">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="overflow-hidden rounded-[24px] shadow-[0_18px_40px_-18px_rgba(27,16,48,.45)]">
+        <img src={brandStage} alt="The EMPIRIAL mark on a stage" loading="lazy" className="aspect-[4/3] h-full w-full object-cover" />
+      </div>
+    </motion.section>
 
-// Province landing pages — one per province instead of per-town, so a page
-// targeting "Limpopo" still surfaces for town-level searches ("web design
-// Polokwane") because the town is named naturally in the body copy. Content
-// lives in lib/seo.ts (PROVINCES) so the meta tags and the on-page copy stay
-// driven by the same source instead of drifting apart.
+    <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Chip>What drives us</Chip>
+          <Heading className="mt-4">Our values</Heading>
+        </div>
+        <p className="max-w-[380px] text-[15px] leading-[1.7] text-[#4a4656]">Four ideas behind every website, app and system we build.</p>
+      </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {values.map(([n, title, text, Icon]) => (
+          <div key={n} className={`${card} p-6`}>
+            <div className="flex items-center justify-between">
+              <IconBubble icon={Icon} />
+              <span className={`${display} text-[28px] font-semibold tracking-[-0.03em] text-[#d9d4e6]`}>{n}</span>
+            </div>
+            <h3 className={`${display} mt-6 text-[20px] font-semibold tracking-[-0.02em] text-[#111]`}>{title}</h3>
+            <p className="mt-2 text-[14px] leading-[1.7] text-[#5d5968]">{text}</p>
+          </div>
+        ))}
+      </div>
+    </motion.section>
+
+    <motion.section {...fadeUp} className={`${glass} grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[.95fr_1.05fr]`}>
+      <div className="overflow-hidden rounded-[24px] shadow-[0_18px_40px_-18px_rgba(27,16,48,.45)]">
+        <img src={workspace} alt="The EMPIRIAL workspace" loading="lazy" className="aspect-[4/3] h-full w-full object-cover" />
+      </div>
+      <div>
+        <Chip>Where we are</Chip>
+        <Heading className="mt-5">Based in Makhado, working across South Africa</Heading>
+        <p className="mt-5 text-[15px] leading-[1.7] text-[#4a4656]">
+          We are in Makhado (Louis Trichardt), Limpopo, and work with businesses in Limpopo, Mpumalanga, Gauteng and beyond. Most projects run remotely, with direct contact on WhatsApp the whole way.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link to="/contact" className={darkButton}>
+            Get in touch <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link to="/services" className={`inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#111] shadow-[0_4px_12px_rgba(27,16,48,.1)] ${press}`}>
+            Our services
+          </Link>
+        </div>
+      </div>
+    </motion.section>
+
+    <CtaBand title="Have an idea? Let us make it real." text="Tell us what you are working towards and we will help you find the smartest next step." />
+  </GlassPage>
+);
+
+const input =
+  'w-full rounded-[14px] border border-[#1b1030]/10 bg-white px-4 py-3 text-[15px] text-[#111] outline-none transition-shadow duration-200 placeholder:text-[#9a96a6] focus:border-[#8138ff]/50 focus:shadow-[0_0_0_4px_rgba(129,56,255,.12)]';
+const label = 'flex flex-col gap-1.5 text-[13px] font-medium text-[#2a2733]';
+
+const budgets = ["Let's discuss", 'R10k to R25k', 'R25k to R50k', 'R50k+'];
+
+const contactCards: [typeof Globe2, string, string][] = [
+  [MessageCircle, 'Prefer WhatsApp?', 'Message us directly for a quick chat about your project.'],
+  [ShieldCheck, 'A clear next step', 'We review your brief, ask the important questions and recommend a practical way forward.'],
+  [MapPin, 'Based in Makhado', 'Makhado (Louis Trichardt), Limpopo. Working with businesses across South Africa.'],
+];
+
+// No email backend yet, so the enquiry is sent as a ready-written WhatsApp
+// message to the studio number. The visitor only has to press send.
+export const ContactPage = () => {
+  const [sent, setSent] = useState(false);
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const field = (key: string, name: string) => {
+      const value = String(data.get(name) ?? '').trim();
+      return value ? `${key}: ${value}` : null;
+    };
+    const details = [field('Name', 'name'), field('Company', 'company'), field('Email', 'email'), field('Phone', 'phone'), field('Budget', 'budget')].filter(Boolean);
+    const text = ['Hi Empirial Designs, I would like to discuss a project.', details.join('\n'), String(data.get('description') ?? '').trim()]
+      .filter(Boolean)
+      .join('\n\n');
+    window.open(`${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    setSent(true);
+  };
+
+  return (
+    <GlassPage>
+      <PageHero
+        image={robotCloseup}
+        imagePos="object-[70%_center]"
+        chip="Contact"
+        title="Let's build something"
+        accent="incredible"
+        intro="Tell us what you are working towards and we will help you work out the smartest next step."
+      >
+        <WhatsAppButton label="Chat on WhatsApp: 065 185 9143" />
+      </PageHero>
+
+      <motion.section {...fadeUp} className={`${glass} grid gap-6 p-4 sm:p-8 lg:grid-cols-[1.35fr_.65fr]`}>
+        <form onSubmit={submit} className={`${card} p-6 sm:p-8`}>
+          <Chip>Project enquiry</Chip>
+          <Heading className="mt-4">Tell us about your project</Heading>
+          <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <label className={label}>
+              Name
+              <input name="name" required autoComplete="name" className={input} placeholder="Your name" />
+            </label>
+            <label className={label}>
+              Company
+              <input name="company" autoComplete="organization" className={input} placeholder="Business name" />
+            </label>
+            <label className={label}>
+              Email
+              <input name="email" type="email" autoComplete="email" className={input} placeholder="you@business.co.za" />
+            </label>
+            <label className={label}>
+              Phone
+              <input name="phone" type="tel" autoComplete="tel" className={input} placeholder="072 000 0000" />
+            </label>
+          </div>
+          <label className={`mt-5 ${label}`}>
+            Budget
+            <select name="budget" className={input} defaultValue={budgets[0]}>
+              {budgets.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+          </label>
+          <label className={`mt-5 ${label}`}>
+            Project description
+            <textarea name="description" required rows={5} className={`${input} resize-none`} placeholder="What are you trying to build or improve?" />
+          </label>
+          <button type="submit" className={`mt-7 ${darkButton}`}>
+            {sent ? 'Opened in WhatsApp' : 'Send on WhatsApp'}
+            {sent ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+          </button>
+          <p className="mt-3 text-[13px] leading-[1.6] text-[#6b6778]">
+            {sent ? 'Thank you. Press send in WhatsApp and we will get back to you soon.' : 'This opens WhatsApp with your message ready to send.'}
+          </p>
+        </form>
+
+        <div className="grid content-start gap-4">
+          {contactCards.map(([Icon, title, text], i) => (
+            <div key={title} className={`${card} p-6`}>
+              <IconBubble icon={Icon} />
+              <h3 className={`${display} mt-5 text-[19px] font-semibold tracking-[-0.02em] text-[#111]`}>{title}</h3>
+              <p className="mt-2 text-[14px] leading-[1.7] text-[#5d5968]">{text}</p>
+              {i === 0 ? (
+                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`mt-4 inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
+                  065 185 9143 <ArrowRight className="h-4 w-4" />
+                </a>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </motion.section>
+    </GlassPage>
+  );
+};
+
+// Province landing pages: one per province, so a page targeting "Limpopo"
+// still surfaces for town-level searches because the towns are named in the
+// copy. Content lives in lib/seo.ts (PROVINCES) so the meta tags and the
+// on-page copy come from the same source.
 export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
   useSeo({
     title: copy.metaTitle,
@@ -378,47 +676,41 @@ export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
     },
   });
   return (
-    <Page>
-      <section className="px-6 pb-20 pt-36">
-        <div className="mx-auto max-w-7xl">
-          <Eyebrow>{copy.province}</Eyebrow>
-          <h1 className="max-w-4xl text-5xl font-semibold tracking-tight sm:text-7xl">{copy.h1}</h1>
-          <p className="mt-7 max-w-2xl text-lg leading-8 text-white/55">{copy.intro}</p>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/45">{copy.reach}</p>
+    <GlassPage>
+      <PageHero image={heroImg} imagePos="object-[72%_center]" chip={`Web design in ${copy.province}`} title={copy.h1} intro={copy.intro}>
+        <Link to="/contact" className={lightButton}>
+          Get a free quote <ArrowRight className="h-[18px] w-[18px]" />
+        </Link>
+        <WhatsAppButton />
+      </PageHero>
+
+      <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+        <div className="grid gap-6 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
+          <div>
+            <Chip>{copy.province}</Chip>
+            <Heading className="mt-4">What we build in {copy.province}</Heading>
+          </div>
+          <p className="max-w-[520px] text-[15px] leading-[1.7] text-[#4a4656] lg:justify-self-end">{copy.reach}</p>
         </div>
-      </section>
-      <section className="mx-auto max-w-7xl px-6 pb-24">
-        <Eyebrow>What we build</Eyebrow>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => {
-            const Icon = service.icon;
-            return (
-              <div key={service.title} className="rounded-2xl border border-white/10 bg-white/[.03] p-6">
-                <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#7c2cff]/15 text-[#b56cff]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h2 className="mt-4 font-semibold">{service.title}</h2>
-                <p className="mt-1.5 text-sm leading-6 text-white/45">{service.text}</p>
-              </div>
-            );
-          })}
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
+            <Link key={service.title} to="/services" className={`${card} block p-6 ${press}`}>
+              <IconBubble icon={service.icon} />
+              <h3 className={`${display} mt-5 text-[19px] font-semibold tracking-[-0.02em] text-[#111]`}>{service.title}</h3>
+              <p className="mt-1.5 text-[14px] leading-[1.6] text-[#5d5968]">{service.text}</p>
+            </Link>
+          ))}
         </div>
-        <Link to="/services" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#b56cff] hover:text-[#c98bff]">
+        <Link to="/services" className={`mt-8 inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
           View our full services <ArrowRight className="h-4 w-4" />
         </Link>
-      </section>
-      <section className="mx-auto max-w-7xl px-6 pb-24">
-        <div className="rounded-2xl border border-white/10 bg-white/[.03] p-8 sm:p-10">
-          <Eyebrow>Get started</Eyebrow>
-          <h2 className="max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            Ready for a website that gets found in {copy.province}?
-          </h2>
-          <p className="mt-4 max-w-xl text-white/55">Get a free, no-obligation quote — we'll tell you exactly what it takes to get your business showing up online.</p>
-          <Link to="/contact" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#8138ff] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#8138ff]/85 active:scale-[0.98]">
-            Get a free quote <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-    </Page>
+      </motion.section>
+
+      <CtaBand
+        title={`Ready for a website that gets found in ${copy.province}?`}
+        text="Get a free, no-obligation quote. We will tell you exactly what it takes to get your business showing up online."
+        button="Get a free quote"
+      />
+    </GlassPage>
   );
 };
