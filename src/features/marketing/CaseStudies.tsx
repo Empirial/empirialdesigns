@@ -399,8 +399,10 @@ export const CaseStudyPage = () => {
       </section>
 
       <motion.section {...fadeUp} className={`${glass} p-4 sm:p-6`}>
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-          <Gallery study={study} />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0">
+            <Gallery study={study} />
+          </div>
           <aside className="lg:sticky lg:top-[124px] lg:self-start">
             <div className={`${card} p-6`}>
               <p className="text-[12px] font-semibold uppercase tracking-[.12em] text-[#7c3aed]">{study.kind}</p>
