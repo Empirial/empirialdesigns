@@ -15,16 +15,16 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Chip, GlassPage, Heading, Nav, WHATSAPP, display, fadeUp, glass, press } from '@/features/marketing/components/GlassSite';
-import heroImg from '@/assets/Brand ID/generated/empirial-hero.webp';
+import heroImg from '@/assets/Brand ID/generated/v2/hero-desk.webp';
 import stageImg from '@/assets/Brand ID/generated/empirial-brand-stage.webp';
-import aiImg from '@/assets/Brand ID/generated/empirial-ai-automation.webp';
+import webImg from '@/assets/Brand ID/generated/v2/service-web.webp';
+import appImg from '@/assets/Brand ID/generated/v2/service-app.webp';
+import aiImg from '@/assets/Brand ID/generated/v2/service-ai.webp';
+import softwareImg from '@/assets/Brand ID/generated/v2/service-software.webp';
 import workspaceImg from '@/assets/Brand ID/generated/empirial-workspace.webp';
 import humanRobotImg from '@/assets/Brand ID/generated/empirial-human-robot.webp';
 import robotCloseupImg from '@/assets/Brand ID/generated/empirial-robot-closeup.webp';
-import geometricBg from '@/assets/Brand ID/generated/empirial-geometric-bg.webp';
-import nnaHero from '@/assets/portfolio/nna-electricals-hero.jpg';
-import zionHero from '@/assets/portfolio/zion-hero.jpg';
-import careergateHero from '@/assets/portfolio/careergate-hero.jpg';
+import sculpturesBg from '@/assets/Brand ID/generated/v2/sculptures-bg.webp';
 import smiteLogo from '@/assets/logos/clients/smitetrade-logo.webp';
 import tselaLogo from '@/assets/logos/clients/tsela-assist.webp';
 import elimLogo from '@/assets/logos/clients/elim-0960.webp';
@@ -43,10 +43,10 @@ import academyDemo from '@/assets/portfolio/empirial-academy-hero.jpg';
 // Text in [square brackets] is a placeholder waiting for real content.
 
 const services = [
-  { title: 'Web Development', text: 'Business websites and online stores.', icon: Code2, image: nnaHero, pos: 'object-left-top' },
-  { title: 'App Development', text: 'Android and iOS apps for your customers.', icon: Smartphone, image: zionHero, pos: 'object-[70%_30%]' },
+  { title: 'Web Development', text: 'Business websites and online stores.', icon: Code2, image: webImg, pos: 'object-center' },
+  { title: 'App Development', text: 'Android and iOS apps for your customers.', icon: Smartphone, image: appImg, pos: 'object-center' },
   { title: 'AI Automation', text: 'Smart tools that save your team time.', icon: Cpu, image: aiImg, pos: 'object-center' },
-  { title: 'Custom Software', text: 'Dashboards and systems for your business.', icon: LayoutDashboard, image: careergateHero, pos: 'object-left-top' },
+  { title: 'Custom Software', text: 'Dashboards and systems for your business.', icon: LayoutDashboard, image: softwareImg, pos: 'object-center' },
 ];
 
 // Client logos in the hero's "Trusted by" strip.
@@ -126,7 +126,7 @@ const Stat = ({ value, label }: { value: string; label: string }) => (
 
 const Hero = () => (
   <section className="relative isolate z-30 min-h-[680px] overflow-hidden rounded-[32px] bg-[#07060b] shadow-[0_30px_70px_-30px_rgba(27,16,48,.55)] lg:min-h-[640px]">
-    <img src={heroImg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[72%_center]" />
+    <img src={heroImg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[62%_center]" />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,6,11,.9)_0%,rgba(7,6,11,.62)_42%,rgba(7,6,11,.12)_74%,rgba(7,6,11,.3)_100%)]" />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_55%,rgba(7,6,11,.65)_100%)]" />
     <Nav />
@@ -256,7 +256,7 @@ const Featured = () => (
     {...fadeUp}
     className="relative isolate grid overflow-hidden rounded-[30px] bg-[#0b0a12] px-6 py-10 shadow-[0_30px_70px_-30px_rgba(27,16,48,.6)] sm:px-10 lg:min-h-[370px] lg:grid-cols-[.9fr_1.1fr] lg:items-center"
   >
-    <img src={geometricBg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70" />
+    <img src={sculpturesBg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[35%_center] opacity-90" />
     <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_40%,rgba(129,56,255,.35),transparent_45%),linear-gradient(90deg,rgba(11,10,18,.92)_0%,rgba(11,10,18,.55)_60%,rgba(11,10,18,.3)_100%)]" />
     <div>
       <Chip dark>Our Portfolio</Chip>

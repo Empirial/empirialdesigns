@@ -25,6 +25,7 @@ import humanRobot from '@/assets/Brand ID/generated/empirial-human-robot.webp';
 import workspace from '@/assets/Brand ID/generated/empirial-workspace.webp';
 import brandStage from '@/assets/Brand ID/generated/empirial-brand-stage.webp';
 import aiImg from '@/assets/Brand ID/generated/empirial-ai-automation.webp';
+import gearsImg from '@/assets/Brand ID/generated/v2/automation-gears.webp';
 import portfolioImg from '@/assets/Brand ID/generated/empirial-portfolio.webp';
 import geometricBg from '@/assets/Brand ID/generated/empirial-geometric-bg.webp';
 import robotCloseup from '@/assets/Brand ID/generated/empirial-robot-closeup.webp';
@@ -532,7 +533,7 @@ export const ServicesPage = () => {
   return (
     <GlassPage>
       <PageHero
-        image={aiImg}
+        image={gearsImg}
         imagePos="object-[70%_center]"
         chip="Services and pricing"
         title="Clear prices for"
