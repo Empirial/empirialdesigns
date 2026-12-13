@@ -25,8 +25,11 @@ import geometricBg from '@/assets/Brand ID/generated/empirial-geometric-bg.webp'
 import nnaHero from '@/assets/portfolio/nna-electricals-hero.jpg';
 import zionHero from '@/assets/portfolio/zion-hero.jpg';
 import careergateHero from '@/assets/portfolio/careergate-hero.jpg';
-import smiteHero from '@/assets/portfolio/smite-trade-hero.jpg';
-import pitchlyHero from '@/assets/portfolio/pitchly-hero.jpg';
+import smiteLogo from '@/assets/logos/clients/smitetrade-logo.webp';
+import tselaLogo from '@/assets/logos/clients/tsela-assist.webp';
+import elimLogo from '@/assets/logos/clients/elim-0960.webp';
+import siyaleleLogo from '@/assets/logos/siyalele-projects.webp';
+import mphelaLogo from '@/assets/logos/mphela-industries.webp';
 import coffeeDemo from '@/assets/portfolio/empirial-coffee-hero.jpg';
 import estateDemo from '@/assets/portfolio/empirial-estate-hero.jpg';
 import pastryDemo from '@/assets/portfolio/empirial-pastry-hero.jpg';
@@ -46,23 +49,50 @@ const services = [
   { title: 'Custom Software', text: 'Dashboards and systems for your business.', icon: LayoutDashboard, image: careergateHero, pos: 'object-left-top' },
 ];
 
+// Client logos in the hero's "Trusted by" strip.
+const trusted = [
+  { name: 'Tsela Assist', src: tselaLogo, tile: 'bg-white p-[3px] object-contain' },
+  { name: 'ELIM 0960', src: elimLogo, tile: 'bg-[#111] p-[3px] object-contain' },
+  { name: 'Siyalele Projects', src: siyaleleLogo, tile: 'bg-[#3b2fd6] object-cover scale-[1.15]' },
+  { name: 'Mphela Industries', src: mphelaLogo, tile: 'bg-white p-[3px] object-contain' },
+];
+
+// Pitchly and Zion are drawn as text marks until their logo files come in.
+const PitchlyMark = () => (
+  <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[linear-gradient(160deg,#f6f3ff_0%,#ebe5ff_100%)]">
+    <span className="grid h-16 w-16 place-items-center rounded-[18px] bg-[linear-gradient(135deg,#7c3aed_0%,#d946ef_55%,#fb7185_100%)] text-[34px] font-black italic text-white shadow-[0_10px_24px_-8px_rgba(124,58,237,.7)]">
+      P
+    </span>
+    <span className={`${display} text-[22px] font-bold tracking-[-0.02em] text-[#111]`}>
+      Pitchly <span className="bg-[linear-gradient(90deg,#7c3aed,#d946ef)] bg-clip-text text-transparent">AI</span>
+    </span>
+  </div>
+);
+
+const ZionMark = () => (
+  <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#1d1d22_0%,#050506_70%)]">
+    <span className={`${display} pl-[.5em] text-[28px] font-semibold tracking-[.5em] text-white`}>ZION</span>
+  </div>
+);
+
 // Each opens its project review, which has the "Visit live site" button.
 const featured = [
-  { title: 'SmiteTrade', tag: 'Retail software', image: smiteHero, to: '/work/smitetrade', pos: 'object-[50%_20%]' },
-  { title: 'Pitchly', tag: 'AI outreach software', image: pitchlyHero, to: '/work/pitchly', pos: 'object-[50%_25%]' },
-  { title: 'Zion', tag: 'AI trading software', image: zionHero, to: '/work/zion', pos: 'object-[78%_40%]' },
+  {
+    title: 'SmiteTrade',
+    tag: 'Retail software',
+    to: '/work/smitetrade',
+    logo: <img src={smiteLogo} alt="SmiteTrade logo" loading="lazy" className="h-full w-full bg-[#071116] object-cover object-[50%_42%]" />,
+  },
+  { title: 'Pitchly', tag: 'AI outreach software', to: '/work/pitchly', logo: <PitchlyMark /> },
+  { title: 'Zion', tag: 'AI trading software', to: '/work/zion', logo: <ZionMark /> },
 ];
 
 // Reviews from the clients, shown under the business name. Each client sees
 // and approves their own line before it goes live.
 const reviews: [string, string][] = [
   ['Tsela Assist', "Empirial Designs turned our idea into a working platform that's simple for our drivers and repairers to use. Great communication from start to finish."],
-  ['The Smash Grill', 'Our new site shows off the menu beautifully and customers find us easily. Lufuno understood exactly the look we wanted.'],
   ['ELIM 0960', 'We now have a proper online store we can manage ourselves. Empirial Designs made selling online straightforward.'],
   ['Toppers Biscuits', 'Empirial Designs gave our brand a clean, professional home online. Quick turnaround and easy to work with.'],
-  ['Groove Culture Projects', 'They got our style right away and built a site that represents our culture and our work. Very happy with it.'],
-  ['The Garment of Submission', 'Lufuno built a beautiful page for my book that readers love. Patient, creative and reliable.'],
-  ['Gogo Hustle Car Wash', 'Customers can now see our prices, find us on the map and call us straight from the site. Business has been easier since.'],
 ];
 
 // Sample sites built under the Empirial name to show what a client's site
@@ -77,6 +107,9 @@ const demos = [
 ];
 
 const posts = [workspaceImg, humanRobotImg, robotCloseupImg];
+
+// Set to the founder photo import once it is added to src/assets.
+const founderImg: string | undefined = undefined;
 
 const features: [typeof Zap, string][] = [
   [Zap, 'Custom software built around how you work'],
@@ -136,9 +169,11 @@ const Hero = () => (
         <Stat value="3" label="Provinces served" />
         <div className="hidden h-px bg-white/20 lg:block" />
         <div>
-          <div className="flex -space-x-2.5">
-            {['#cfc6e6', '#b8acd9', '#a294cc'].map((c) => (
-              <span key={c} className="h-[34px] w-[34px] rounded-full border-2 border-white/90" style={{ background: c }} />
+          <div className="flex -space-x-2">
+            {trusted.map((t) => (
+              <span key={t.name} title={t.name} className="h-[34px] w-[34px] overflow-hidden rounded-full border-2 border-white/90 bg-white">
+                <img src={t.src} alt={`${t.name} logo`} className={`h-full w-full rounded-full ${t.tile}`} />
+              </span>
             ))}
           </div>
           <p className="mt-2.5 text-[13px] leading-snug text-white/75">Trusted by businesses across Limpopo</p>
@@ -163,8 +198,9 @@ const About = () => (
         Learn more <ArrowRight className="h-4 w-4" />
       </Link>
     </div>
+    {/* Slot for Lufuno's photo. Until it comes in, the brand stage image shows here. */}
     <div className="overflow-hidden rounded-[24px] shadow-[0_18px_40px_-18px_rgba(27,16,48,.45)]">
-      <img src={stageImg} alt="The EMPIRIAL mark on a stage" className="aspect-[4/3] h-full w-full object-cover" loading="lazy" />
+      <img src={founderImg ?? stageImg} alt={founderImg ? 'Lufuno Mphela, founder of Empirial Designs' : 'The EMPIRIAL mark on a stage'} className="aspect-[4/3] h-full w-full object-cover" loading="lazy" />
     </div>
     <div className="grid gap-3">
       {features.map(([Icon, text]) => (
@@ -246,8 +282,10 @@ const Featured = () => (
           to={p.to}
           className={`group relative block w-[31%] max-w-[210px] overflow-hidden rounded-[26px] border-2 border-white/25 shadow-[0_24px_50px_-20px_rgba(0,0,0,.8)] transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-3 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b49bff] ${tilt[i]}`}
         >
-          <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" className={`aspect-[9/13] w-full object-cover ${p.pos}`} />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgba(8,6,16,.88)_62%,rgba(8,6,16,.98)_100%)]" />
+          <div className="aspect-[9/13] w-full">
+            <div className="h-[72%] w-full">{p.logo}</div>
+            <div className="h-[28%] bg-[#0b0a12]" />
+          </div>
           <div className="absolute inset-x-0 bottom-0 p-4">
             <p className={`${display} text-lg font-semibold leading-tight text-white sm:text-xl`}>{p.title}</p>
             <p className="mt-0.5 flex items-center gap-1 text-xs text-white/70">

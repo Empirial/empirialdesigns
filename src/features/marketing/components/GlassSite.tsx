@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Menu, MessageCircle, UserRound, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import BrandIcon from '@/components/BrandIcon';
 import workspaceImg from '@/assets/Brand ID/generated/empirial-workspace.webp';
@@ -25,11 +25,11 @@ export const lightButton = `inline-flex items-center gap-2.5 rounded-full bg-whi
 
 export const navItems: [string, string][] = [
   ['Home', '/'],
-  ['Services', '/services'],
-  ['Referral Program', '/refer'],
-  ['Portfolio', '/portfolio'],
   ['About', '/about'],
+  ['Services', '/services'],
+  ['Portfolio', '/portfolio'],
   ['Contact', '/contact'],
+  ['Referral Program', '/refer'],
 ];
 
 export const fadeUp = {
@@ -80,14 +80,7 @@ export const Nav = () => {
             </Link>
           ))}
         </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/auth"
-            aria-label="Sign in"
-            className={`grid h-[50px] w-[50px] place-items-center rounded-full bg-white text-[#111] shadow-[0_4px_12px_rgba(27,16,48,.12)] ${press}`}
-          >
-            <UserRound className="h-5 w-5" />
-          </Link>
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={() => setOpen(!open)}
@@ -113,9 +106,6 @@ export const Nav = () => {
               {label}
             </Link>
           ))}
-          <Link to="/staff" onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-[#6b6778] hover:bg-[#ece9f5]">
-            Staff login
-          </Link>
         </div>
       )}
     </div>
@@ -226,7 +216,6 @@ export const Footer = () => (
           <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>WhatsApp 065 185 9143</a>
           <a href={`mailto:${EMAIL}`} className={footerLink}>{EMAIL}</a>
           <span>Makhado, Limpopo</span>
-          <Link to="/staff" className={footerLink}>Staff login</Link>
         </div>
       </div>
       <div>

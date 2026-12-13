@@ -39,7 +39,6 @@ import mrpdfHero from '@/assets/portfolio/mrpdf-hero.jpg';
 import careergateHero from '@/assets/portfolio/careergate-hero.jpg';
 import zionHero from '@/assets/portfolio/zion-hero.jpg';
 import samtambaniHero from '@/assets/portfolio/samtambani-hero.jpg';
-import littleSaintsHero from '@/assets/portfolio/little-saints-hero.jpg';
 import mBendlaMAttorneysHero from '@/assets/portfolio/m-bendla-m-attorneys-hero.jpg';
 import nnaElectricalsHero from '@/assets/portfolio/nna-electricals-hero.jpg';
 import mphelaIndustriesHero from '@/assets/portfolio/mphela-industries-hero.jpg';
@@ -776,7 +775,6 @@ const projects: Project[] = [
   { title: 'Pitchly', category: 'AI & Automation', type: 'AI outreach software · App', image: pitchlyHero, url: 'https://pitchly-5e336.web.app', caseStudy: 'pitchly' },
   { title: 'Zion', category: 'Apps', type: 'AI trading software · Android app', image: zionHero, url: 'https://apex-905a6.web.app/', caseStudy: 'zion' },
   { title: 'Samtambani', category: 'Websites', type: 'Business website · Digital experience', image: samtambaniHero, url: 'https://samtambani.netlify.app' },
-  { title: 'Little Saints', category: 'Websites', type: 'Business website · Brand experience', image: littleSaintsHero, url: 'https://littlesaints.co.za' },
   { title: 'M Bendla-M Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: mBendlaMAttorneysHero, url: 'https://www.mbendelamtattorneys.co.za', logo: mbendelaLogo },
   { title: 'NNA Electricals', category: 'Websites', type: 'Business website · Services', image: nnaElectricalsHero, url: 'https://nnaelectrical.co.za/' },
   { title: 'Mphela Industries', category: 'Websites', type: 'Business website · Digital presence', image: mphelaIndustriesHero, url: 'https://mphelaindus.web.app/', logo: mphelaLogo },
