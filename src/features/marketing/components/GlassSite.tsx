@@ -26,6 +26,7 @@ export const lightButton = `inline-flex items-center gap-2.5 rounded-full bg-whi
 export const navItems: [string, string][] = [
   ['Home', '/'],
   ['Services', '/services'],
+  ['Referral Program', '/refer'],
   ['Portfolio', '/portfolio'],
   ['About', '/about'],
   ['Contact', '/contact'],
@@ -65,13 +66,13 @@ export const Nav = () => {
           <BrandIcon size={40} />
           <span className="text-[15px] font-semibold tracking-[.32em] text-[#111]">EMPIRIAL</span>
         </Link>
-        <div className="hidden items-center gap-1 rounded-full bg-[#e6e4ec]/80 p-1.5 md:flex">
+        <div className="hidden items-center gap-1 rounded-full bg-[#e6e4ec]/80 p-1.5 lg:flex">
           {navItems.map(([label, href]) => (
             <Link
               key={href}
               to={href}
               aria-current={isActive(href) ? 'page' : undefined}
-              className={`rounded-full px-5 py-2.5 text-sm font-medium ${press} ${
+              className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium xl:px-5 ${press} ${
                 isActive(href) ? 'bg-[#111] text-white' : 'text-[#2a2733] hover:bg-white/80'
               }`}
             >
@@ -92,14 +93,14 @@ export const Nav = () => {
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
             aria-expanded={open}
-            className={`grid h-[50px] w-[50px] place-items-center rounded-full bg-[#111] text-white md:hidden ${press}`}
+            className={`grid h-[50px] w-[50px] place-items-center rounded-full bg-[#111] text-white lg:hidden ${press}`}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </nav>
       {open && (
-        <div className="pointer-events-auto mt-2 rounded-3xl border border-white/80 bg-white/90 p-3 shadow-[0_18px_40px_-18px_rgba(27,16,48,.45)] backdrop-blur-2xl md:hidden">
+        <div className="pointer-events-auto mt-2 rounded-3xl border border-white/80 bg-white/90 p-3 shadow-[0_18px_40px_-18px_rgba(27,16,48,.45)] backdrop-blur-2xl lg:hidden">
           {navItems.map(([label, href]) => (
             <Link
               key={href}
@@ -210,7 +211,7 @@ export const Footer = () => (
       <div>
         <p className="mb-4 text-sm font-semibold">Quick Links</p>
         <div className="grid gap-2.5 text-sm text-white/70">
-          {navItems.slice(0, 4).map(([label, href]) => (
+          {navItems.filter(([, h]) => h !== '/refer').slice(0, 4).map(([label, href]) => (
             <Link key={href} to={href} className={footerLink}>
               {label}
             </Link>
