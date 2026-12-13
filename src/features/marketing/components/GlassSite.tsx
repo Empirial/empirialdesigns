@@ -58,8 +58,9 @@ export const Nav = () => {
   const { pathname } = useLocation();
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   return (
-    <div className="absolute inset-x-3 top-3 z-20">
-      <nav className="flex h-[68px] items-center justify-between rounded-full border border-white/80 bg-white/[.62] px-3 shadow-[0_8px_24px_-10px_rgba(27,16,48,.35)] backdrop-blur-2xl sm:h-[76px] sm:px-5">
+    // Fixed so the nav pill stays at the top while the page scrolls; sized to the page column.
+    <div className="pointer-events-none fixed inset-x-0 top-7 z-50 mx-auto max-w-[1200px] px-6 sm:top-8 sm:px-8">
+      <nav className="pointer-events-auto flex h-[68px] items-center justify-between rounded-full border border-white/80 bg-white/[.62] px-3 shadow-[0_8px_24px_-10px_rgba(27,16,48,.35)] backdrop-blur-2xl sm:h-[76px] sm:px-5">
         <Link to="/" aria-label="EMPIRIAL home" className={`flex items-center gap-3 rounded-full ${press}`}>
           <BrandIcon size={40} />
           <span className="text-[15px] font-semibold tracking-[.32em] text-[#111]">EMPIRIAL</span>
@@ -98,7 +99,7 @@ export const Nav = () => {
         </div>
       </nav>
       {open && (
-        <div className="mt-2 rounded-3xl border border-white/80 bg-white/90 p-3 shadow-[0_18px_40px_-18px_rgba(27,16,48,.45)] backdrop-blur-2xl md:hidden">
+        <div className="pointer-events-auto mt-2 rounded-3xl border border-white/80 bg-white/90 p-3 shadow-[0_18px_40px_-18px_rgba(27,16,48,.45)] backdrop-blur-2xl md:hidden">
           {navItems.map(([label, href]) => (
             <Link
               key={href}
@@ -139,7 +140,7 @@ export const PageHero = ({
   intro: ReactNode;
   children?: ReactNode;
 }) => (
-  <section className="relative isolate min-h-[520px] overflow-hidden rounded-[32px] bg-[#07060b] shadow-[0_30px_70px_-30px_rgba(27,16,48,.55)]">
+  <section className="relative isolate z-30 min-h-[520px] overflow-hidden rounded-[32px] bg-[#07060b] shadow-[0_30px_70px_-30px_rgba(27,16,48,.55)]">
     <img src={image} alt="" className={`absolute inset-0 -z-10 h-full w-full object-cover ${imagePos}`} />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,6,11,.92)_0%,rgba(7,6,11,.7)_45%,rgba(7,6,11,.25)_80%,rgba(7,6,11,.4)_100%)]" />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_50%,rgba(7,6,11,.7)_100%)]" />

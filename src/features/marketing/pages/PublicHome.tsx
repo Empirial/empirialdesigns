@@ -64,7 +64,7 @@ const Stat = ({ value, label }: { value: string; label: string }) => (
 );
 
 const Hero = () => (
-  <section className="relative isolate min-h-[680px] overflow-hidden rounded-[32px] bg-[#07060b] shadow-[0_30px_70px_-30px_rgba(27,16,48,.55)] lg:min-h-[640px]">
+  <section className="relative isolate z-30 min-h-[680px] overflow-hidden rounded-[32px] bg-[#07060b] shadow-[0_30px_70px_-30px_rgba(27,16,48,.55)] lg:min-h-[640px]">
     <img src={heroImg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[72%_center]" />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,6,11,.9)_0%,rgba(7,6,11,.62)_42%,rgba(7,6,11,.12)_74%,rgba(7,6,11,.3)_100%)]" />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_55%,rgba(7,6,11,.65)_100%)]" />
