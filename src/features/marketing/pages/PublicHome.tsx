@@ -319,7 +319,7 @@ const Featured = () => (
           className={`group relative block w-[31%] max-w-[210px] overflow-hidden rounded-[26px] border-2 border-white/25 shadow-[0_24px_50px_-20px_rgba(0,0,0,.8)] transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-3 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b49bff] ${tilt[i]}`}
         >
           <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" className={`aspect-[9/13] w-full object-cover ${p.pos}`} />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(8,6,16,.92)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgba(8,6,16,.88)_62%,rgba(8,6,16,.98)_100%)]" />
           <div className="absolute inset-x-0 bottom-0 p-4">
             <p className={`${display} text-lg font-semibold leading-tight text-white sm:text-xl`}>{p.title}</p>
             <p className="mt-0.5 flex items-center gap-1 text-xs text-white/70">
@@ -420,7 +420,7 @@ const Social = ({ label, children }: { label: string; children: ReactNode }) => 
 const footerLink = 'w-fit hover:text-white focus-visible:text-white focus-visible:outline-none';
 
 const Footer = () => (
-  <motion.footer {...fadeUp} className="rounded-[30px] bg-[#141318] px-6 pb-6 pt-10 text-white shadow-[0_30px_70px_-30px_rgba(27,16,48,.6)] sm:px-12">
+  <footer className="rounded-[30px] bg-[#141318] px-6 pb-6 pt-10 text-white shadow-[0_30px_70px_-30px_rgba(27,16,48,.6)] sm:px-12">
     <div className="grid gap-10 md:grid-cols-[1.3fr_.8fr_.9fr_1fr]">
       <div className="md:border-r md:border-white/10">
         <div className="flex items-center gap-3">
@@ -481,7 +481,7 @@ const Footer = () => (
         <Link to="/web-design-gauteng" className={footerLink}>Gauteng</Link>
       </p>
     </div>
-  </motion.footer>
+  </footer>
 );
 
 const PublicHome = () => (
