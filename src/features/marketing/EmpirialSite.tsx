@@ -92,6 +92,9 @@ import { useSeo, type ProvinceCopy } from '@/features/marketing/lib/seo';
 
 // Mirrors EmpirialDesigns_Service_Packages.pdf (the real, current service
 // catalogue): same six services, same feature labels, same tier names.
+// Prices are fixed and shown openly. Business and E-Commerce prices are the
+// current ones; the others are proposed and wait for the owner's sign-off.
+type Tier = { name: string; blurb: string; price: number; points: string[] };
 type Service = {
   icon: typeof Globe2;
   title: string;
@@ -99,15 +102,25 @@ type Service = {
   text: string;
   includes?: string;
   features: string[];
-  tiers?: { name: string; blurb: string }[];
+  price?: number;
+  from?: boolean;
+  image?: string;
+  tag?: string;
+  tiers?: Tier[];
 };
 
-const services: Service[] = [
+export const rand = (n: number) => `R${n.toLocaleString('en-ZA').replace(/\s/g, ',')}`;
+const waLink = (text: string) => `${WHATSAPP}?text=${encodeURIComponent(text)}`;
+
+export const services: Service[] = [
   {
     icon: Globe2,
     title: 'Business Website',
     cadence: 'Once-off',
     text: 'Your professional home online.',
+    price: 2500,
+    image: mBendlaMAttorneysHero,
+    tag: 'Start here',
     features: ['Core Pages', 'Call-to-Action', 'Google Listing', 'Map Integration', 'Mobile Friendly', 'Quote Requests', 'AI & SEO Ready'],
   },
   {
@@ -115,6 +128,8 @@ const services: Service[] = [
     title: 'E-Commerce Website',
     cadence: 'Once-off',
     text: 'Sell online, 24/7.',
+    price: 5000,
+    image: empirialCoffeeHero,
     includes: 'Everything in the Business Website, plus',
     features: ['Catalog', 'Payments', 'Receipts', 'Owner Dashboard', 'Checkout'],
   },
@@ -123,13 +138,19 @@ const services: Service[] = [
     title: 'Application Development',
     cadence: 'Once-off',
     text: 'A custom app built around how you work.',
+    price: 15000,
+    from: true,
+    image: pitchlyHero,
     features: ['Custom Design', 'User Accounts', 'Admin Dashboard', 'Integrations', 'Notifications', 'Hosting & Launch'],
   },
   {
     icon: Code2,
     title: 'Custom Software Development',
-    cadence: 'Once-off, priced per project',
+    cadence: 'Once-off',
     text: 'A system built specifically for your business.',
+    price: 25000,
+    from: true,
+    image: smiteTradeHero,
     features: ['Custom Build', 'Reporting', 'Client/Staff Portal', 'Integration', 'Automation', 'Maintenance'],
   },
   {
@@ -139,9 +160,9 @@ const services: Service[] = [
     text: 'Custom AI agents built to do real work, for businesses and individuals.',
     features: [],
     tiers: [
-      { name: 'Starter', blurb: 'One task, automated' },
-      { name: 'Smart', blurb: 'Multiple tasks, working together' },
-      { name: 'Elite', blurb: 'A full AI agent system' },
+      { name: 'Starter', blurb: 'One task, automated', price: 1500, points: ['One AI agent', 'One task, done daily', 'Website widget or app'] },
+      { name: 'Smart', blurb: 'Multiple tasks, working together', price: 3500, points: ['Up to three agents', 'Tasks that hand over to each other', 'Monthly tune-ups'] },
+      { name: 'Elite', blurb: 'A full AI agent system', price: 7500, points: ['A full agent team', 'Connected to your tools', 'Priority support'] },
     ],
   },
   {
@@ -151,9 +172,9 @@ const services: Service[] = [
     text: 'Get found, stay visible.',
     features: [],
     tiers: [
-      { name: 'Package 1', blurb: 'Get found on Google' },
-      { name: 'Package 2', blurb: 'Steady growth' },
-      { name: 'Package 3', blurb: 'Full management' },
+      { name: 'Package 1', blurb: 'Get found on Google', price: 1500, points: ['Google Business profile', 'On-page SEO', 'Monthly report'] },
+      { name: 'Package 2', blurb: 'Steady growth', price: 3000, points: ['Everything in Package 1', 'Blog posts every month', 'Two social channels'] },
+      { name: 'Package 3', blurb: 'Full management', price: 5000, points: ['Everything in Package 2', 'Full social management', 'Content and posting done for you'] },
     ],
   },
 ];
@@ -168,52 +189,127 @@ const IconBubble = ({ icon: Icon, size = 'md' }: { icon: typeof Globe2; size?: '
   </span>
 );
 
-const ServiceCard = ({ service, index }: { service: Service; index: number }) => {
-  const recurring = service.cadence === 'Monthly';
-  return (
-    <div className={`${card} flex flex-col p-6 sm:p-7`}>
-      <div className="flex items-start justify-between gap-4">
-        <IconBubble icon={service.icon} size="lg" />
-        <span
-          className={`rounded-full px-3 py-1 text-[12px] font-medium ${
-            recurring ? 'bg-[#efe8ff] text-[#5b21b6]' : 'bg-[#ecebf1] text-[#4a4656]'
-          }`}
-        >
-          {service.cadence}
-        </span>
+// Once-off service: a real client screenshot on top, then the fixed price.
+const ServiceCard = ({ service, index }: { service: Service; index: number }) => (
+  <div className={`${card} group flex flex-col overflow-hidden p-2`}>
+    <div className="relative h-[190px] overflow-hidden rounded-[18px] bg-[#0b0a12]">
+      {service.image ? (
+        <img
+          src={service.image}
+          alt={`Example of a ${service.title.toLowerCase()} we built`}
+          loading="lazy"
+          className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        />
+      ) : null}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(7,6,11,.75)_100%)]" />
+      <div className="absolute bottom-3 left-3 flex items-center gap-2">
+        <IconBubble icon={service.icon} />
+        {service.tag ? <span className="rounded-full bg-[#8b5cf6] px-3 py-1 text-[12px] font-semibold text-white">{service.tag}</span> : null}
       </div>
-      <p className="mt-6 text-xs font-semibold tabular-nums text-[#7c3aed]">0{index + 1}</p>
-      <h3 className={`${display} mt-1 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#111]`}>{service.title}</h3>
-      <p className="mt-2 text-[15px] leading-[1.7] text-[#4a4656]">{service.text}</p>
-      {service.includes ? <p className="mt-4 text-[13px] font-semibold text-[#111]">{service.includes}:</p> : null}
-      {service.features.length > 0 ? (
-        <ul className={`${service.includes ? 'mt-2' : 'mt-4'} flex flex-wrap gap-2`}>
-          {service.features.map((f) => (
-            <li key={f} className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f2f7] px-3 py-1.5 text-[13px] text-[#2a2733]">
-              <Check className="h-3.5 w-3.5 text-[#7c3aed]" />
-              {f}
-            </li>
-          ))}
-        </ul>
+      <span className={`${display} absolute right-4 top-3 text-[28px] font-semibold tracking-[-0.03em] text-white/70`}>0{index + 1}</span>
+    </div>
+    <div className="flex flex-1 flex-col px-4 pb-4 pt-5 sm:px-5">
+      <h3 className={`${display} text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#111]`}>{service.title}</h3>
+      <p className="mt-1.5 text-[15px] leading-[1.6] text-[#4a4656]">{service.text}</p>
+      {service.price ? (
+        <p className="mt-5 flex items-baseline gap-2">
+          {service.from ? <span className="text-[13px] font-medium text-[#6b6778]">From</span> : null}
+          <span className={`${display} text-[40px] font-semibold leading-none tracking-[-0.03em] text-[#111]`}>{rand(service.price)}</span>
+          <span className="text-[13px] font-medium text-[#6b6778]">once-off</span>
+        </p>
       ) : null}
-      {service.tiers ? (
-        <div className="mt-4 grid gap-2 sm:grid-cols-3">
-          {service.tiers.map((tier) => (
-            <div key={tier.name} className="rounded-[16px] bg-[#f3f2f7] px-3.5 py-3">
-              <p className="text-[13px] font-semibold text-[#111]">{tier.name}</p>
-              <p className="mt-0.5 text-[12.5px] leading-snug text-[#5d5968]">{tier.blurb}</p>
-            </div>
-          ))}
-        </div>
-      ) : null}
-      <div className="mt-auto pt-6">
-        <Link to="/contact" className={`inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
-          Discuss this <ArrowRight className="h-4 w-4" />
+      {service.includes ? <p className="mt-5 text-[13px] font-semibold text-[#111]">{service.includes}:</p> : null}
+      <ul className={`${service.includes ? 'mt-2' : 'mt-5'} grid grid-cols-2 gap-x-4 gap-y-2`}>
+        {service.features.map((f) => (
+          <li key={f} className="flex items-center gap-2 text-[14px] text-[#2a2733]">
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#efe8ff]">
+              <Check className="h-3 w-3 text-[#7c3aed]" />
+            </span>
+            {f}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
+        <a
+          href={waLink(`Hi Empirial Designs, I'm interested in the ${service.title}.`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={darkButton}
+        >
+          Get started <ArrowRight className="h-4 w-4" />
+        </a>
+        <Link to="/portfolio" className={`inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold text-[#4a4656] hover:text-[#111] ${press}`}>
+          See examples <ArrowUpRight className="h-4 w-4" />
         </Link>
       </div>
     </div>
-  );
-};
+  </div>
+);
+
+// Monthly service: three priced tiers side by side, the middle one highlighted.
+const PlanTable = ({ service }: { service: Service }) => (
+  <div>
+    <div className="flex items-center gap-4">
+      <IconBubble icon={service.icon} size="lg" />
+      <div>
+        <h3 className={`${display} text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#111]`}>{service.title}</h3>
+        <p className="mt-0.5 text-[15px] text-[#4a4656]">{service.text}</p>
+      </div>
+    </div>
+    <div className="mt-5 grid gap-4 md:grid-cols-3">
+      {service.tiers?.map((tier, i) => {
+        const featured = i === 1;
+        return (
+          <div
+            key={tier.name}
+            className={`relative flex flex-col rounded-[24px] p-6 ${
+              featured
+                ? 'bg-[#0b0a12] text-white shadow-[0_24px_50px_-20px_rgba(91,33,182,.6)]'
+                : `${card} text-[#111]`
+            }`}
+          >
+            {featured ? (
+              <span className="absolute right-5 top-5 rounded-full bg-[#8b5cf6] px-3 py-1 text-[11px] font-semibold uppercase tracking-[.08em] text-white">
+                Recommended
+              </span>
+            ) : null}
+            <p className={`text-[14px] font-semibold ${featured ? 'text-[#c4b5fd]' : 'text-[#7c3aed]'}`}>{tier.name}</p>
+            <p className={`mt-1 text-[14px] ${featured ? 'text-white/75' : 'text-[#5d5968]'}`}>{tier.blurb}</p>
+            <p className="mt-5 flex items-baseline gap-1.5">
+              <span className={`${display} text-[38px] font-semibold leading-none tracking-[-0.03em]`}>{rand(tier.price)}</span>
+              <span className={`text-[13px] font-medium ${featured ? 'text-white/60' : 'text-[#6b6778]'}`}>/ month</span>
+            </p>
+            <ul className="mt-5 space-y-2.5">
+              {tier.points.map((pt) => (
+                <li key={pt} className={`flex items-start gap-2 text-[14px] ${featured ? 'text-white/90' : 'text-[#2a2733]'}`}>
+                  <Check className={`mt-0.5 h-4 w-4 shrink-0 ${featured ? 'text-[#c4b5fd]' : 'text-[#7c3aed]'}`} />
+                  {pt}
+                </li>
+              ))}
+            </ul>
+            <a
+              href={waLink(`Hi Empirial Designs, I'm interested in ${service.title}, ${tier.name}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold ${press} ${
+                featured ? 'bg-white text-[#111] hover:bg-[#f3f0ff]' : 'bg-[#111] text-white hover:bg-[#2a2733]'
+              }`}
+            >
+              Choose {tier.name} <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
+const promises: [typeof Globe2, string, string][] = [
+  [ShieldCheck, 'Fixed price', 'The price you see is the price you pay.'],
+  [Smartphone, 'Mobile first', 'Built to look right on every phone.'],
+  [Globe2, 'Ready for Google', 'Set up so customers can find you.'],
+  [MessageCircle, 'WhatsApp support', 'Talk to the people building it.'],
+];
 
 const steps: [string, string, string, typeof Globe2][] = [
   ['01', 'Discover', 'We learn your goals, your customers and what you need first.', Lightbulb],
@@ -253,31 +349,49 @@ const Process = () => (
 );
 
 export const ServicesPage = () => {
-  const onceOff = services.filter((s) => s.cadence.startsWith('Once-off'));
+  useSeo({
+    title: 'Services and Pricing | Empirial Designs',
+    description:
+      'Websites from R2,500, e-commerce from R5,000, apps, custom software, AI automation and SEO. Clear, fixed prices from Empirial Designs in Limpopo.',
+    path: '/services',
+  });
+  const onceOff = services.filter((s) => s.cadence === 'Once-off');
   const ongoing = services.filter((s) => s.cadence === 'Monthly');
   return (
     <GlassPage>
       <PageHero
         image={aiImg}
         imagePos="object-[70%_center]"
-        chip="Our Services"
-        title="Digital solutions built for"
-        accent="growing businesses"
-        intro="From your first website to the apps and systems that run your business, we bring design and technology together."
+        chip="Services and pricing"
+        title="Clear prices for"
+        accent="serious digital work"
+        intro="Websites, online stores, apps, custom software, AI agents and SEO. One fixed price per service, so you know the cost before we start."
       >
-        <Link to="/contact" className={lightButton}>
-          Start a project <ArrowRight className="h-[18px] w-[18px]" />
-        </Link>
+        <a href="#pricing" className={lightButton}>
+          See the prices <ArrowRight className="h-[18px] w-[18px]" />
+        </a>
         <WhatsAppButton />
       </PageHero>
 
-      <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+      <motion.section {...fadeUp} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {promises.map(([Icon, title, text]) => (
+          <div key={title} className={`${glass} flex items-center gap-4 p-5`}>
+            <IconBubble icon={Icon} />
+            <div>
+              <p className="text-[15px] font-semibold text-[#111]">{title}</p>
+              <p className="text-[13px] leading-snug text-[#5d5968]">{text}</p>
+            </div>
+          </div>
+        ))}
+      </motion.section>
+
+      <motion.section {...fadeUp} id="pricing" className={`${glass} scroll-mt-28 p-6 sm:p-10`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Chip>Built once</Chip>
             <Heading className="mt-4">Projects we build and hand over</Heading>
           </div>
-          <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">A fixed scope, delivered, launched and handed over to you.</p>
+          <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">Pay once. We design, build, launch and hand it over to you.</p>
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {onceOff.map((service, i) => (
@@ -290,23 +404,190 @@ export const ServicesPage = () => {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Chip>Monthly</Chip>
-            <Heading className="mt-4">Support that keeps working</Heading>
+            <Heading className="mt-4">Plans that keep working</Heading>
           </div>
-          <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">Ongoing work that runs and improves every month.</p>
+          <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">Pick a plan, change it any month. No hidden extras.</p>
         </div>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          {ongoing.map((service, i) => (
-            <ServiceCard key={service.title} service={service} index={onceOff.length + i} />
+        <div className="mt-8 space-y-10">
+          {ongoing.map((service) => (
+            <PlanTable key={service.title} service={service} />
           ))}
+        </div>
+      </motion.section>
+
+      <motion.section
+        {...fadeUp}
+        className="relative isolate overflow-hidden rounded-[30px] bg-[#0b0a12] p-8 shadow-[0_30px_70px_-30px_rgba(91,33,182,.6)] sm:p-12"
+      >
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_85%_20%,rgba(129,56,255,.5),transparent_55%)]" />
+        <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          <div>
+            <Chip dark>Refer and earn</Chip>
+            <h2 className={`${display} mt-5 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] text-white sm:text-[46px]`}>
+              Know a business that needs us? Earn 10%.
+            </h2>
+            <p className="mt-4 max-w-[520px] text-[16px] leading-[1.7] text-white/75">
+              Send us a business that needs a website, app or marketing. When they pay, you get 10% of their first payment.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 lg:items-end">
+            <Link to="/refer" className={lightButton}>
+              Refer a business <ArrowRight className="h-[18px] w-[18px]" />
+            </Link>
+            <p className="text-[13px] text-white/60">For example, {rand(250)} for a Business Website referral.</p>
+          </div>
         </div>
       </motion.section>
 
       <Process />
 
       <CtaBand
-        title="Tell us which service fits, and we will shape the rest with you."
-        text="A short call or message is usually enough to work out the scope, timeline and price."
+        title="Not sure which one fits? Ask us."
+        text="Send a short message and we will point you to the right service and price."
       />
+    </GlassPage>
+  );
+};
+
+// Referral programme: anyone can send us a business and earn 10% of that
+// client's first payment. The form opens WhatsApp with the details filled in.
+const referSteps: [string, string, string, typeof Globe2][] = [
+  ['01', 'Tell us who', 'Share the business name and how to reach them.', Users],
+  ['02', 'We take it from there', 'We contact them and agree on the service and price.', MessageCircle],
+  ['03', 'You get paid', 'When they pay, you receive 10% of their first payment.', Sparkles],
+];
+
+export const ReferPage = () => {
+  useSeo({
+    title: 'Refer a Business and Earn 10% | Empirial Designs',
+    description: 'Refer a business to Empirial Designs and earn 10% of their first payment for any website, app, software, AI or SEO service.',
+    path: '/refer',
+  });
+  const [sent, setSent] = useState(false);
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const get = (k: string) => String(f.get(k) ?? '').trim();
+    const text = [
+      'Hi Empirial Designs, I would like to refer a business.',
+      `My name: ${get('name')}`,
+      `My number: ${get('phone')}`,
+      `Business: ${get('business')}`,
+      `Their contact: ${get('contact')}`,
+      `Service they need: ${get('service')}`,
+      get('notes') ? `Notes: ${get('notes')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    window.open(waLink(text), '_blank', 'noopener,noreferrer');
+    setSent(true);
+  };
+  return (
+    <GlassPage>
+      <PageHero
+        image={brandStage}
+        imagePos="object-center"
+        chip="Referral programme"
+        title="Refer a business."
+        accent="Earn 10%."
+        intro="Know someone who needs a website, an app or more customers? Send them our way and earn 10% of their first payment."
+      >
+        <a href="#refer-form" className={lightButton}>
+          Refer someone now <ArrowRight className="h-[18px] w-[18px]" />
+        </a>
+      </PageHero>
+
+      <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+        <Chip>How it works</Chip>
+        <Heading className="mt-4">Three simple steps</Heading>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {referSteps.map(([n, title, text, Icon]) => (
+            <div key={n} className={`${card} p-6`}>
+              <div className="flex items-center justify-between">
+                <IconBubble icon={Icon} />
+                <span className={`${display} text-[28px] font-semibold tracking-[-0.03em] text-[#d9d4e6]`}>{n}</span>
+              </div>
+              <h3 className={`${display} mt-6 text-[20px] font-semibold tracking-[-0.02em] text-[#111]`}>{title}</h3>
+              <p className="mt-2 text-[14px] leading-[1.7] text-[#5d5968]">{text}</p>
+            </div>
+          ))}
+        </div>
+      </motion.section>
+
+      <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+        <Chip>What you earn</Chip>
+        <Heading className="mt-4">10% of the first payment</Heading>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => {
+            const base = s.price ?? s.tiers?.[0]?.price ?? 0;
+            return (
+              <div key={s.title} className={`${card} flex items-center gap-4 p-5`}>
+                <IconBubble icon={s.icon} />
+                <div>
+                  <p className="text-[14px] font-semibold text-[#111]">{s.title}</p>
+                  <p className="text-[13px] text-[#5d5968]">
+                    {s.price ? (s.from ? 'From ' : '') : 'From '}
+                    <span className="font-semibold text-[#7c3aed]">{rand(Math.round(base * 0.1))}</span>
+                    {s.tiers ? ' per new client' : ''}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-5 text-[13px] text-[#6b6778]">
+          You are paid once the client has paid. Bigger projects earn more, because it is always 10% of what they pay first.
+        </p>
+      </motion.section>
+
+      <motion.section {...fadeUp} id="refer-form" className={`${glass} scroll-mt-28 p-6 sm:p-10`}>
+        <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
+          <div>
+            <Chip>Send a referral</Chip>
+            <Heading className="mt-4">Who should we talk to?</Heading>
+            <p className="mt-4 max-w-[380px] text-[15px] leading-[1.7] text-[#4a4656]">
+              Fill this in and it opens WhatsApp with everything ready to send to us.
+            </p>
+          </div>
+          <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+            <label className={label}>
+              Your name
+              <input required name="name" autoComplete="name" className={input} />
+            </label>
+            <label className={label}>
+              Your WhatsApp number
+              <input required name="phone" type="tel" autoComplete="tel" className={input} />
+            </label>
+            <label className={label}>
+              Business you are referring
+              <input required name="business" className={input} />
+            </label>
+            <label className={label}>
+              Their contact person or number
+              <input required name="contact" className={input} />
+            </label>
+            <label className={`${label} sm:col-span-2`}>
+              Service they need
+              <select name="service" defaultValue={services[0].title} className={input}>
+                {services.map((s) => (
+                  <option key={s.title}>{s.title}</option>
+                ))}
+                <option>Not sure yet</option>
+              </select>
+            </label>
+            <label className={`${label} sm:col-span-2`}>
+              Anything we should know? (optional)
+              <textarea name="notes" rows={3} className={`${input} resize-none`} />
+            </label>
+            <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+              <button type="submit" className={darkButton}>
+                <MessageCircle className="h-4 w-4" /> Send referral on WhatsApp
+              </button>
+              {sent ? <p className="text-[13px] font-medium text-[#5b21b6]">Thank you. Press send in WhatsApp and we will take it from there.</p> : null}
+            </div>
+          </form>
+        </div>
+      </motion.section>
     </GlassPage>
   );
 };
