@@ -221,7 +221,7 @@ export const Footer = () => (
         <p className="mb-4 text-sm font-semibold">Support</p>
         <div className="grid gap-2.5 text-sm text-white/70">
           <Link to="/contact" className={footerLink}>Contact us</Link>
-          <Link to="/refer" className={footerLink}>Refer and earn 10%</Link>
+          <Link to="/refer" className={footerLink}>Refer and earn 15%</Link>
           <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>WhatsApp 065 185 9143</a>
           <a href={`mailto:${EMAIL}`} className={footerLink}>{EMAIL}</a>
           <span>Makhado, Limpopo</span>

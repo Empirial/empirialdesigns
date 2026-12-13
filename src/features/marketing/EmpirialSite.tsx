@@ -100,6 +100,7 @@ type Service = {
   title: string;
   cadence: string;
   text: string;
+  detail?: string;
   includes?: string;
   features: string[];
   price?: number;
@@ -109,18 +110,37 @@ type Service = {
   tiers?: Tier[];
 };
 
+// Referral reward: a share of the referred client's first payment.
+export const REFERRAL_RATE = 0.15;
+export const REFERRAL_LABEL = '15%';
+export const referralFor = (price: number) => Math.round(price * REFERRAL_RATE);
+
 export const rand = (n: number) => `R${n.toLocaleString('en-ZA').replace(/\s/g, ',')}`;
 const waLink = (text: string) => `${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
 export const services: Service[] = [
   {
+    icon: Rocket,
+    title: 'Landing Page',
+    cadence: 'Once-off',
+    text: 'One page that turns visitors into enquiries.',
+    detail:
+      'A single, focused page for one offer, event or product. Ideal when you need to start advertising quickly and want every visitor to call, message or fill in a form.',
+    price: 1500,
+    image: gogoCarwashHero,
+    tag: 'Quick start',
+    features: ['One scrolling page', 'WhatsApp and call buttons', 'Enquiry form', 'Mobile friendly', 'Google ready', 'Clear call-to-action'],
+  },
+  {
     icon: Globe2,
     title: 'Business Website',
     cadence: 'Once-off',
     text: 'Your professional home online.',
+    detail:
+      'A full website that explains who you are, what you offer and how to reach you. Built so customers trust you at first look and can find you on Google and on the map.',
     price: 2500,
     image: mBendlaMAttorneysHero,
-    tag: 'Start here',
+    tag: 'Recommended',
     features: ['Core Pages', 'Call-to-Action', 'Google Listing', 'Map Integration', 'Mobile Friendly', 'Quote Requests', 'AI & SEO Ready'],
   },
   {
@@ -128,16 +148,20 @@ export const services: Service[] = [
     title: 'E-Commerce Website',
     cadence: 'Once-off',
     text: 'Sell online, 24/7.',
+    detail:
+      'An online store where customers browse your products, pay securely and get a receipt, while you manage orders and stock from your own dashboard.',
     price: 5000,
     image: empirialCoffeeHero,
     includes: 'Everything in the Business Website, plus',
-    features: ['Catalog', 'Payments', 'Receipts', 'Owner Dashboard', 'Checkout'],
+    features: ['Product catalog', 'Online payments', 'Receipts', 'Owner Dashboard', 'Checkout', 'Order tracking'],
   },
   {
     icon: Smartphone,
     title: 'Application Development',
     cadence: 'Once-off',
     text: 'A custom app built around how you work.',
+    detail:
+      'A web or mobile app with user accounts, built for your customers or your team to use every day. Price depends on the number of screens and features.',
     price: 15000,
     from: true,
     image: pitchlyHero,
@@ -147,17 +171,22 @@ export const services: Service[] = [
     icon: Code2,
     title: 'Custom Software Development',
     cadence: 'Once-off',
-    text: 'A system built specifically for your business.',
+    text: 'A full system: web application plus website.',
+    detail:
+      'A complete system built for your business: a public website that brings customers in, and a web application behind it where you, your staff and your clients log in to do the work. SmiteTrade is one we built.',
     price: 25000,
     from: true,
     image: smiteTradeHero,
-    features: ['Custom Build', 'Reporting', 'Client/Staff Portal', 'Integration', 'Automation', 'Maintenance'],
+    includes: 'Web application and website, with',
+    features: ['Public website', 'Staff and client logins', 'Admin Dashboard', 'Reports and exports', 'Integrations', 'Automation'],
   },
   {
     icon: Bot,
     title: 'AI Automation',
     cadence: 'Monthly',
     text: 'Custom AI agents built to do real work, for businesses and individuals.',
+    detail:
+      'We build AI agents that answer customers, capture leads, follow up and handle repeat admin, then keep them running and improving every month.',
     features: [],
     tiers: [
       { name: 'Starter', blurb: 'One task, automated', price: 1500, points: ['One AI agent', 'One task, done daily', 'Website widget or app'] },
@@ -170,6 +199,8 @@ export const services: Service[] = [
     title: 'SEO & Social Media Management',
     cadence: 'Monthly',
     text: 'Get found, stay visible.',
+    detail:
+      'We help customers find you on Google and keep your social pages active, with a report every month that shows what changed.',
     features: [],
     tiers: [
       { name: 'Package 1', blurb: 'Get found on Google', price: 1500, points: ['Google Business profile', 'On-page SEO', 'Monthly report'] },
@@ -178,6 +209,31 @@ export const services: Service[] = [
     ],
   },
 ];
+
+// Monthly care plans for systems people log in to, priced by how many
+// active users the system has. Figures are proposals awaiting sign-off.
+type CarePlan = { icon: typeof Globe2; title: string; text: string; tiers: [string, number][] };
+export const carePlans: CarePlan[] = [
+  {
+    icon: ShoppingCart,
+    title: 'E-Commerce care',
+    text: 'For online stores. Users are customers with accounts.',
+    tiers: [['Up to 50 users', 450], ['51 to 500 users', 850], ['501 to 2,000 users', 1500]],
+  },
+  {
+    icon: Smartphone,
+    title: 'App care',
+    text: 'For web and mobile apps with logins.',
+    tiers: [['Up to 50 users', 750], ['51 to 500 users', 1500], ['501 to 2,000 users', 3000]],
+  },
+  {
+    icon: Code2,
+    title: 'Custom software care',
+    text: 'For full systems with staff and client portals.',
+    tiers: [['Up to 50 users', 1000], ['51 to 500 users', 2000], ['501 to 2,000 users', 4000]],
+  },
+];
+const careIncludes = ['Hosting and uptime checks', 'Security updates', 'Regular backups', 'Bug fixes', 'Small content changes', 'WhatsApp support'];
 
 const IconBubble = ({ icon: Icon, size = 'md' }: { icon: typeof Globe2; size?: 'md' | 'lg' }) => (
   <span
@@ -210,7 +266,8 @@ const ServiceCard = ({ service, index }: { service: Service; index: number }) =>
     </div>
     <div className="flex flex-1 flex-col px-4 pb-4 pt-5 sm:px-5">
       <h3 className={`${display} text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#111]`}>{service.title}</h3>
-      <p className="mt-1.5 text-[15px] leading-[1.6] text-[#4a4656]">{service.text}</p>
+      <p className="mt-1.5 text-[15px] font-medium leading-[1.6] text-[#2a2733]">{service.text}</p>
+      {service.detail ? <p className="mt-2 text-[14px] leading-[1.65] text-[#5d5968]">{service.detail}</p> : null}
       {service.price ? (
         <p className="mt-5 flex items-baseline gap-2">
           {service.from ? <span className="text-[13px] font-medium text-[#6b6778]">From</span> : null}
@@ -218,8 +275,9 @@ const ServiceCard = ({ service, index }: { service: Service; index: number }) =>
           <span className="text-[13px] font-medium text-[#6b6778]">once-off</span>
         </p>
       ) : null}
-      {service.includes ? <p className="mt-5 text-[13px] font-semibold text-[#111]">{service.includes}:</p> : null}
-      <ul className={`${service.includes ? 'mt-2' : 'mt-5'} grid grid-cols-2 gap-x-4 gap-y-2`}>
+      <p className="mt-5 text-[12px] font-semibold uppercase tracking-[.08em] text-[#7c3aed]">What you get</p>
+      {service.includes ? <p className="mt-2 text-[13px] font-semibold text-[#111]">{service.includes}:</p> : null}
+      <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
         {service.features.map((f) => (
           <li key={f} className="flex items-center gap-2 text-[14px] text-[#2a2733]">
             <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#efe8ff]">
@@ -256,6 +314,7 @@ const PlanTable = ({ service }: { service: Service }) => (
         <p className="mt-0.5 text-[15px] text-[#4a4656]">{service.text}</p>
       </div>
     </div>
+    {service.detail ? <p className="mt-4 max-w-[720px] text-[14px] leading-[1.65] text-[#5d5968]">{service.detail}</p> : null}
     <div className="mt-5 grid gap-4 md:grid-cols-3">
       {service.tiers?.map((tier, i) => {
         const featured = i === 1;
@@ -302,6 +361,71 @@ const PlanTable = ({ service }: { service: Service }) => (
       })}
     </div>
   </div>
+);
+
+const CarePlans = () => (
+  <motion.section {...fadeUp} id="care" className={`${glass} scroll-mt-28 p-6 sm:p-10`}>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <Chip>Monthly maintenance</Chip>
+        <Heading className="mt-4">Care plans, priced by users</Heading>
+      </div>
+      <p className="max-w-[400px] text-[15px] leading-[1.7] text-[#4a4656]">
+        Stores, apps and software need looking after. A system with 2 users costs less to run than one with 500, so you pay for the size you are.
+      </p>
+    </div>
+    <div className="mt-8 grid gap-4 md:grid-cols-3">
+      {carePlans.map((plan) => (
+        <div key={plan.title} className={`${card} flex flex-col p-6`}>
+          <div className="flex items-center gap-3">
+            <IconBubble icon={plan.icon} />
+            <div>
+              <h3 className={`${display} text-[20px] font-semibold leading-tight tracking-[-0.02em] text-[#111]`}>{plan.title}</h3>
+              <p className="text-[13px] text-[#5d5968]">{plan.text}</p>
+            </div>
+          </div>
+          <ul className="mt-5 divide-y divide-[#1b1030]/10">
+            {plan.tiers.map(([users, price]) => (
+              <li key={users} className="flex items-baseline justify-between gap-3 py-3">
+                <span className="flex items-center gap-2 text-[14px] text-[#2a2733]">
+                  <Users className="h-4 w-4 text-[#7c3aed]" /> {users}
+                </span>
+                <span className="text-right">
+                  <span className={`${display} text-[22px] font-semibold tracking-[-0.02em] text-[#111]`}>{rand(price)}</span>
+                  <span className="text-[12px] text-[#6b6778]"> / month</span>
+                </span>
+              </li>
+            ))}
+            <li className="py-3 text-[13px] text-[#5d5968]">Over 2,000 users: we price it with you.</li>
+          </ul>
+          <a
+            href={waLink(`Hi Empirial Designs, I'm interested in ${plan.title}.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#111] px-5 py-3 text-sm font-semibold text-white hover:bg-[#2a2733] ${press}`}
+          >
+            Ask about {plan.title.toLowerCase()} <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+      ))}
+    </div>
+    <div className={`${card} mt-4 p-5 sm:p-6`}>
+      <p className="text-[14px] font-semibold text-[#111]">Every care plan includes</p>
+      <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+        {careIncludes.map((item) => (
+          <li key={item} className="flex items-center gap-2 text-[14px] text-[#2a2733]">
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#efe8ff]">
+              <Check className="h-3 w-3 text-[#7c3aed]" />
+            </span>
+            {item}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-[13px] leading-[1.6] text-[#6b6778]">
+        A user is anyone with an account who logs in, such as staff, members or customers. Plans move up or down with your user count.
+      </p>
+    </div>
+  </motion.section>
 );
 
 const promises: [typeof Globe2, string, string][] = [
@@ -352,7 +476,7 @@ export const ServicesPage = () => {
   useSeo({
     title: 'Services and Pricing | Empirial Designs',
     description:
-      'Websites from R2,500, e-commerce from R5,000, apps, custom software, AI automation and SEO. Clear, fixed prices from Empirial Designs in Limpopo.',
+      'Landing pages from R1,500, websites from R2,500, e-commerce from R5,000, apps, custom software, AI automation and SEO. Clear, fixed prices from Empirial Designs in Limpopo.',
     path: '/services',
   });
   const onceOff = services.filter((s) => s.cadence === 'Once-off');
@@ -393,7 +517,7 @@ export const ServicesPage = () => {
           </div>
           <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">Pay once. We design, build, launch and hand it over to you.</p>
         </div>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {onceOff.map((service, i) => (
             <ServiceCard key={service.title} service={service} index={i} />
           ))}
@@ -415,6 +539,8 @@ export const ServicesPage = () => {
         </div>
       </motion.section>
 
+      <CarePlans />
+
       <motion.section
         {...fadeUp}
         className="relative isolate overflow-hidden rounded-[30px] bg-[#0b0a12] p-8 shadow-[0_30px_70px_-30px_rgba(91,33,182,.6)] sm:p-12"
@@ -424,17 +550,17 @@ export const ServicesPage = () => {
           <div>
             <Chip dark>Refer and earn</Chip>
             <h2 className={`${display} mt-5 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] text-white sm:text-[46px]`}>
-              Know a business that needs us? Earn 10%.
+              Know a business that needs us? Earn {REFERRAL_LABEL}.
             </h2>
             <p className="mt-4 max-w-[520px] text-[16px] leading-[1.7] text-white/75">
-              Send us a business that needs a website, app or marketing. When they pay, you get 10% of their first payment.
+              Send us a business that needs a website, app or marketing. When they pay, you get {REFERRAL_LABEL} of their first payment.
             </p>
           </div>
           <div className="flex flex-col gap-3 lg:items-end">
             <Link to="/refer" className={lightButton}>
               Refer a business <ArrowRight className="h-[18px] w-[18px]" />
             </Link>
-            <p className="text-[13px] text-white/60">For example, {rand(250)} for a Business Website referral.</p>
+            <p className="text-[13px] text-white/60">For example, {rand(referralFor(2500))} for a Business Website referral.</p>
           </div>
         </div>
       </motion.section>
@@ -449,18 +575,18 @@ export const ServicesPage = () => {
   );
 };
 
-// Referral programme: anyone can send us a business and earn 10% of that
+// Referral programme: anyone can send us a business and earn 15% of that
 // client's first payment. The form opens WhatsApp with the details filled in.
 const referSteps: [string, string, string, typeof Globe2][] = [
   ['01', 'Tell us who', 'Share the business name and how to reach them.', Users],
   ['02', 'We take it from there', 'We contact them and agree on the service and price.', MessageCircle],
-  ['03', 'You get paid', 'When they pay, you receive 10% of their first payment.', Sparkles],
+  ['03', 'You get paid', `When they pay, you receive ${REFERRAL_LABEL} of their first payment.`, Sparkles],
 ];
 
 export const ReferPage = () => {
   useSeo({
-    title: 'Refer a Business and Earn 10% | Empirial Designs',
-    description: 'Refer a business to Empirial Designs and earn 10% of their first payment for any website, app, software, AI or SEO service.',
+    title: `Refer a Business and Earn ${REFERRAL_LABEL} | Empirial Designs`,
+    description: `Refer a business to Empirial Designs and earn ${REFERRAL_LABEL} of their first payment for any website, app, software, AI or SEO service.`,
     path: '/refer',
   });
   const [sent, setSent] = useState(false);
@@ -489,8 +615,8 @@ export const ReferPage = () => {
         imagePos="object-center"
         chip="Referral programme"
         title="Refer a business."
-        accent="Earn 10%."
-        intro="Know someone who needs a website, an app or more customers? Send them our way and earn 10% of their first payment."
+        accent={`Earn ${REFERRAL_LABEL}.`}
+        intro="Know someone who needs a website, an app or more customers? Send them our way and earn 15% of their first payment."
       >
         <a href="#refer-form" className={lightButton}>
           Refer someone now <ArrowRight className="h-[18px] w-[18px]" />
@@ -516,7 +642,7 @@ export const ReferPage = () => {
 
       <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
         <Chip>What you earn</Chip>
-        <Heading className="mt-4">10% of the first payment</Heading>
+        <Heading className="mt-4">{REFERRAL_LABEL} of the first payment</Heading>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => {
             const base = s.price ?? s.tiers?.[0]?.price ?? 0;
@@ -527,7 +653,7 @@ export const ReferPage = () => {
                   <p className="text-[14px] font-semibold text-[#111]">{s.title}</p>
                   <p className="text-[13px] text-[#5d5968]">
                     {s.price ? (s.from ? 'From ' : '') : 'From '}
-                    <span className="font-semibold text-[#7c3aed]">{rand(Math.round(base * 0.1))}</span>
+                    <span className="font-semibold text-[#7c3aed]">{rand(referralFor(base))}</span>
                     {s.tiers ? ' per new client' : ''}
                   </p>
                 </div>
@@ -536,7 +662,7 @@ export const ReferPage = () => {
           })}
         </div>
         <p className="mt-5 text-[13px] text-[#6b6778]">
-          You are paid once the client has paid. Bigger projects earn more, because it is always 10% of what they pay first.
+          You are paid once the client has paid. Bigger projects earn more, because it is always {REFERRAL_LABEL} of what they pay first.
         </p>
       </motion.section>
 
@@ -592,14 +718,14 @@ export const ReferPage = () => {
   );
 };
 
-type Project = { title: string; category: string; type: string; image: string; url?: string; logo?: string };
+type Project = { title: string; category: string; type: string; image: string; url?: string; logo?: string; caseStudy?: string };
 
 const projects: Project[] = [
-  { title: 'Smite Trade', category: 'Websites', type: 'Trading platform · Website · Product design', image: smiteTradeHero, url: 'https://smitetrade.co.za' },
-  { title: 'MrPDF', category: 'Apps', type: 'Document platform · Website · App', image: mrpdfHero, url: 'https://mrpdf.co.za' },
+  { title: 'SmiteTrade', category: 'Apps', type: 'Retail software · Web app · Website', image: smiteTradeHero, url: 'https://smitetrade.co.za', caseStudy: 'smitetrade' },
+  { title: 'MrPDF', category: 'Apps', type: 'Document software · Website · App', image: mrpdfHero, url: 'https://mrpdf.co.za', caseStudy: 'mrpdf' },
   { title: 'CareerGate', category: 'Websites', type: 'Career platform · Website · Digital experience', image: careergateHero, url: 'https://careergate.co.za' },
-  { title: 'Pitchly', category: 'AI & Automation', type: 'AI product · Website · App', image: pitchlyHero, url: 'https://pitchly-5e336.web.app' },
-  { title: 'Zion', category: 'Websites', type: 'Trading platform · Product design', image: zionHero, url: 'https://apex-905a6.web.app/' },
+  { title: 'Pitchly', category: 'AI & Automation', type: 'AI outreach software · App', image: pitchlyHero, url: 'https://pitchly-5e336.web.app', caseStudy: 'pitchly' },
+  { title: 'Zion', category: 'Apps', type: 'AI trading software · Android app', image: zionHero, url: 'https://apex-905a6.web.app/', caseStudy: 'zion' },
   { title: 'Samtambani', category: 'Websites', type: 'Business website · Digital experience', image: samtambaniHero, url: 'https://samtambani.netlify.app' },
   { title: 'Little Saints', category: 'Websites', type: 'Business website · Brand experience', image: littleSaintsHero, url: 'https://littlesaints.co.za' },
   { title: 'M Bendla-M Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: mBendlaMAttorneysHero, url: 'https://www.mbendelamtattorneys.co.za', logo: mbendelaLogo },
@@ -633,13 +759,8 @@ const posterDesigns: Project[] = [
 
 const filters = ['All', 'Websites', 'Apps', 'AI & Automation', 'Branding', 'E-commerce'];
 
-const ProjectCard = ({ project }: { project: Project }) => (
-  <a
-    href={project.url}
-    target="_blank"
-    rel="noopener noreferrer"
-    className={`group block overflow-hidden ${card} p-2 ${press}`}
-  >
+const ProjectCardBody = ({ project }: { project: Project }) => (
+  <>
     <div className="relative overflow-hidden rounded-[18px]">
       <img
         src={project.image}
@@ -659,11 +780,27 @@ const ProjectCard = ({ project }: { project: Project }) => (
         <p className="mt-1 line-clamp-1 text-[13px] text-[#6b6778]">{project.type}</p>
       </div>
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#111] text-white transition-transform duration-200 group-hover:rotate-45">
-        <ArrowUpRight className="h-4 w-4" />
+        {project.caseStudy ? <ArrowRight className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
       </span>
     </div>
-  </a>
+    {project.caseStudy ? (
+      <p className="px-3 pb-3 text-[12px] font-semibold text-[#6d28d9]">Read the project review</p>
+    ) : null}
+  </>
 );
+
+// Projects with a review open it first (like a Framer template page), and the
+// review has the "Visit live site" button. The rest go straight to the site.
+const ProjectCard = ({ project }: { project: Project }) =>
+  project.caseStudy ? (
+    <Link to={`/work/${project.caseStudy}`} className={`group block overflow-hidden ${card} p-2 ${press}`}>
+      <ProjectCardBody project={project} />
+    </Link>
+  ) : (
+    <a href={project.url} target="_blank" rel="noopener noreferrer" className={`group block overflow-hidden ${card} p-2 ${press}`}>
+      <ProjectCardBody project={project} />
+    </a>
+  );
 
 export const PortfolioPage = () => {
   const [filter, setFilter] = useState('All');
@@ -707,6 +844,12 @@ export const PortfolioPage = () => {
             ))}
           </div>
         </div>
+        <Link
+          to="/work"
+          className={`mt-6 inline-flex items-center gap-2 rounded-full bg-[#f1ebff] px-5 py-2.5 text-[14px] font-semibold text-[#5b21b6] hover:bg-[#e6dbff] ${press}`}
+        >
+          Read our software project reviews <ArrowRight className="h-4 w-4" />
+        </Link>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <p className="mr-2 text-[13px] font-medium text-[#6b6778]">Brands we have built for</p>
           {projects.filter((p) => p.logo).map((p) => (

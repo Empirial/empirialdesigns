@@ -9,6 +9,8 @@ import Portfolio from "./features/marketing/pages/Portfolio";
 import About from "./features/marketing/pages/About";
 import Contact from "./features/marketing/pages/Contact";
 import Refer from "./features/marketing/pages/Refer";
+import Work from "./features/marketing/pages/Work";
+import WorkDetail from "./features/marketing/pages/WorkDetail";
 import WebDesignLimpopo from "./features/marketing/pages/WebDesignLimpopo";
 import WebDesignMpumalanga from "./features/marketing/pages/WebDesignMpumalanga";
 import WebDesignGauteng from "./features/marketing/pages/WebDesignGauteng";
@@ -35,6 +37,8 @@ const App = () => (
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/refer" element={<Refer />} />
+          <Route path="/work" element={<Work />} />
+          <Route path="/work/:slug" element={<WorkDetail />} />
           {/* Province landing pages — SEO, see src/features/marketing/lib/seo.ts */}
           <Route path="/web-design-limpopo" element={<WebDesignLimpopo />} />
           <Route path="/web-design-mpumalanga" element={<WebDesignMpumalanga />} />

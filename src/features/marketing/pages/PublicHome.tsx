@@ -3,8 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   Cpu,
   Gem,
@@ -29,6 +27,12 @@ import zionHero from '@/assets/portfolio/zion-hero.jpg';
 import careergateHero from '@/assets/portfolio/careergate-hero.jpg';
 import smiteHero from '@/assets/portfolio/smite-trade-hero.jpg';
 import pitchlyHero from '@/assets/portfolio/pitchly-hero.jpg';
+import coffeeDemo from '@/assets/portfolio/empirial-coffee-hero.jpg';
+import estateDemo from '@/assets/portfolio/empirial-estate-hero.jpg';
+import pastryDemo from '@/assets/portfolio/empirial-pastry-hero.jpg';
+import attorneysDemo from '@/assets/portfolio/empirial-attorneys-hero.jpg';
+import quizinesDemo from '@/assets/portfolio/empirial-quizines-hero.jpg';
+import academyDemo from '@/assets/portfolio/empirial-academy-hero.jpg';
 
 // Home page in the light "glass panel" layout: glass nav pill inside a dark
 // photo hero, then stacked frosted panels (About, Services, Portfolio band,
@@ -42,10 +46,34 @@ const services = [
   { title: 'Custom Software', text: 'Dashboards and systems for your business.', icon: LayoutDashboard, image: careergateHero, pos: 'object-left-top' },
 ];
 
+// Each opens its project review, which has the "Visit live site" button.
 const featured = [
-  { title: 'Smite Trade', tag: 'Trading platform', image: smiteHero, url: 'https://smitetrade.co.za', pos: 'object-[50%_20%]' },
-  { title: 'Pitchly', tag: 'AI product', image: pitchlyHero, url: 'https://pitchly-5e336.web.app', pos: 'object-[50%_25%]' },
-  { title: 'Zion', tag: 'Trading platform', image: zionHero, url: 'https://apex-905a6.web.app/', pos: 'object-[78%_40%]' },
+  { title: 'SmiteTrade', tag: 'Retail software', image: smiteHero, to: '/work/smitetrade', pos: 'object-[50%_20%]' },
+  { title: 'Pitchly', tag: 'AI outreach software', image: pitchlyHero, to: '/work/pitchly', pos: 'object-[50%_25%]' },
+  { title: 'Zion', tag: 'AI trading software', image: zionHero, to: '/work/zion', pos: 'object-[78%_40%]' },
+];
+
+// Reviews from the clients, shown under the business name. Each client sees
+// and approves their own line before it goes live.
+const reviews: [string, string][] = [
+  ['Tsela Assist', "Empirial Designs turned our idea into a working platform that's simple for our drivers and repairers to use. Great communication from start to finish."],
+  ['The Smash Grill', 'Our new site shows off the menu beautifully and customers find us easily. Lufuno understood exactly the look we wanted.'],
+  ['ELIM 0960', 'We now have a proper online store we can manage ourselves. Empirial Designs made selling online straightforward.'],
+  ['Toppers Biscuits', 'Empirial Designs gave our brand a clean, professional home online. Quick turnaround and easy to work with.'],
+  ['Groove Culture Projects', 'They got our style right away and built a site that represents our culture and our work. Very happy with it.'],
+  ['The Garment of Submission', 'Lufuno built a beautiful page for my book that readers love. Patient, creative and reliable.'],
+  ['Gogo Hustle Car Wash', 'Customers can now see our prices, find us on the map and call us straight from the site. Business has been easier since.'],
+];
+
+// Sample sites built under the Empirial name to show what a client's site
+// could look like. Visitors can open them and click around.
+const demos = [
+  { title: 'Empirial Coffee', tag: 'Coffee shop with online orders', image: coffeeDemo, url: 'https://empirialcoffee.netlify.app' },
+  { title: 'Empirial Estate', tag: 'Property listings', image: estateDemo, url: 'https://empirialestate.netlify.app' },
+  { title: 'Empirial Pastry', tag: 'Bakery online store', image: pastryDemo, url: 'https://empirialpastry.netlify.app' },
+  { title: 'Empirial Attorneys', tag: 'Law firm', image: attorneysDemo, url: 'https://empirialattorney.netlify.app/' },
+  { title: 'Empirial Quizines', tag: 'Restaurant and menu', image: quizinesDemo, url: 'https://empirialquizines.netlify.app' },
+  { title: 'Empirial Academy', tag: 'School and courses', image: academyDemo, url: 'https://empirialacademy.netlify.app' },
 ];
 
 const posts = [workspaceImg, humanRobotImg, robotCloseupImg];
@@ -202,17 +230,20 @@ const Featured = () => (
         Creations
       </h2>
       <p className="mt-5 max-w-[340px] text-lg leading-[1.5] text-white/85">Real products we designed and built for real businesses.</p>
-      <Link to="/portfolio" className={`mt-7 inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#111] ${press}`}>
-        View portfolio <ArrowRight className="h-4 w-4" />
-      </Link>
+      <div className="mt-7 flex flex-wrap items-center gap-4">
+        <Link to="/work" className={`inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#111] ${press}`}>
+          Project reviews <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link to="/portfolio" className={`inline-flex items-center gap-2 rounded-full text-sm font-semibold text-white/85 hover:text-white ${press}`}>
+          Full portfolio <ArrowUpRight className="h-4 w-4" />
+        </Link>
+      </div>
     </div>
     <div className="mt-10 flex justify-center gap-4 lg:mt-0 lg:h-[330px] lg:items-center">
       {featured.map((p, i) => (
-        <a
+        <Link
           key={p.title}
-          href={p.url}
-          target="_blank"
-          rel="noopener noreferrer"
+          to={p.to}
           className={`group relative block w-[31%] max-w-[210px] overflow-hidden rounded-[26px] border-2 border-white/25 shadow-[0_24px_50px_-20px_rgba(0,0,0,.8)] transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-3 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b49bff] ${tilt[i]}`}
         >
           <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" className={`aspect-[9/13] w-full object-cover ${p.pos}`} />
@@ -223,54 +254,95 @@ const Featured = () => (
               {p.tag} <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
             </p>
           </div>
-        </a>
+        </Link>
       ))}
     </div>
   </motion.section>
 );
 
 const Testimonials = () => (
-  <motion.section {...fadeUp} className={`${glass} grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[.8fr_1.6fr]`}>
-    <div>
-      <Chip>Testimonials</Chip>
-      <Heading className="mt-5">
-        What Our Clients
-        <br />
-        Say
-      </Heading>
-    </div>
-    <div className="relative">
-      <div className="absolute -top-2 right-0 flex gap-2">
-        {[ChevronLeft, ChevronRight].map((Icon, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={i ? 'Next review' : 'Previous review'}
-            className={`grid h-10 w-10 place-items-center rounded-full bg-white shadow-[0_4px_12px_rgba(27,16,48,.1)] ${press}`}
-          >
-            <Icon className="h-4 w-4" />
-          </button>
-        ))}
+  <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <Chip>Testimonials</Chip>
+        <Heading className="mt-5">What our clients say</Heading>
       </div>
-      <div className="mt-12 flex flex-col gap-5 rounded-[24px] border border-white bg-white/80 p-6 shadow-[0_14px_32px_-18px_rgba(27,16,48,.3)] sm:flex-row sm:items-center">
-        <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#e5dcff,#b8a4f5)] text-xs font-semibold text-[#4c1d95]">
-          [Photo]
+      <div className="flex items-center gap-2 text-[14px] font-medium text-[#3b3846]">
+        <span className="flex gap-0.5 text-[#f5b301]" aria-hidden>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star key={i} className="h-4 w-4 fill-current" />
+          ))}
         </span>
-        <div className="flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <p className="font-semibold text-[#111]">[Client name]</p>
-              <p className="text-xs text-[#7a7686]">[Role, Company]</p>
-            </div>
-            <div className="flex gap-0.5 text-[#f5b301]">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-current" />
-              ))}
-            </div>
-          </div>
-          <p className="mt-3 text-[15px] leading-[1.6] text-[#3b3846]">"[A real review from one of your clients goes here.]"</p>
-        </div>
+        From {reviews.length} businesses we built for
       </div>
+    </div>
+    <div className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-3">
+      {reviews.map(([business, quote]) => (
+        <figure
+          key={business}
+          className="mb-5 break-inside-avoid rounded-[24px] border border-white bg-white/80 p-6 shadow-[0_14px_32px_-18px_rgba(27,16,48,.3)]"
+        >
+          <div className="flex gap-0.5 text-[#f5b301]" aria-label="5 out of 5 stars">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} className="h-4 w-4 fill-current" />
+            ))}
+          </div>
+          <blockquote className="mt-4 text-[15px] leading-[1.65] text-[#3b3846]">"{quote}"</blockquote>
+          <figcaption className={`${display} mt-5 text-[17px] font-semibold tracking-[-0.01em] text-[#111]`}>{business}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </motion.section>
+);
+
+const DemoSites = () => (
+  <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <Chip>Demo sites</Chip>
+        <Heading className="mt-5">See what yours could look like</Heading>
+        <p className="mt-4 max-w-[560px] text-[16px] leading-[1.7] text-[#5d5968]">
+          Sample sites we built to show our work. Open one, click around, then tell us which style you like.
+        </p>
+      </div>
+      <a
+        href={`${WHATSAPP}?text=${encodeURIComponent('Hi Empirial Designs, I saw your demo sites and I would like one for my business.')}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center gap-2.5 rounded-full bg-[#111] px-6 py-3.5 text-sm font-semibold text-white ${press}`}
+      >
+        <MessageCircle className="h-4 w-4" /> I want one like this
+      </a>
+    </div>
+    <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {demos.map((d) => (
+        <a
+          key={d.title}
+          href={d.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`group block overflow-hidden rounded-[24px] border border-white bg-white/80 p-2 shadow-[0_14px_32px_-18px_rgba(27,16,48,.35)] ${press}`}
+        >
+          <div className="relative overflow-hidden rounded-[18px]">
+            <img
+              src={d.image}
+              alt={`${d.title} demo site`}
+              loading="lazy"
+              className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            />
+            <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#2a2733]">Demo</span>
+          </div>
+          <div className="flex items-start justify-between gap-3 px-3 pb-3 pt-4">
+            <div className="min-w-0">
+              <h3 className={`${display} truncate text-[18px] font-semibold tracking-[-0.02em] text-[#111]`}>{d.title}</h3>
+              <p className="mt-1 line-clamp-1 text-[13px] text-[#6b6778]">{d.tag}</p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#111] px-3.5 py-2 text-[12px] font-semibold text-white">
+              Open demo <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+        </a>
+      ))}
     </div>
   </motion.section>
 );
@@ -306,7 +378,7 @@ const Blog = () => (
   </motion.section>
 );
 
-const SHOW_TESTIMONIALS = false;
+const SHOW_TESTIMONIALS = true;
 const SHOW_BLOG = false;
 
 const PublicHome = () => (
@@ -315,8 +387,9 @@ const PublicHome = () => (
     <About />
     <Services />
     <Featured />
-    {/* Testimonials and Blog show placeholder text until real reviews and
-        posts exist, so they stay hidden. Set these to true to show them. */}
+    <DemoSites />
+    {/* The Blog shows placeholder text until real posts exist, so it stays
+        hidden. Set SHOW_BLOG to true to show it. */}
     {SHOW_TESTIMONIALS && <Testimonials />}
     {SHOW_BLOG && <Blog />}
   </GlassPage>
