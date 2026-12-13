@@ -32,7 +32,7 @@ export const navItems: [string, string][] = [
 export const fadeUp = {
   initial: { opacity: 0, y: 24 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.15 },
+  viewport: { once: true, margin: '0px 0px -60px 0px' },
   transition: { type: 'spring' as const, stiffness: 90, damping: 18 },
 };
 
@@ -158,7 +158,7 @@ export const PageHero = ({
           </>
         ) : null}
       </h1>
-      <p className="mt-6 max-w-[580px] text-lg leading-[1.6] text-white/88 sm:text-xl">{intro}</p>
+      <p className="mt-6 max-w-[580px] text-lg leading-[1.6] text-white/90 sm:text-xl">{intro}</p>
       {children ? <div className="mt-9 flex flex-wrap items-center gap-5">{children}</div> : null}
     </motion.div>
   </section>
