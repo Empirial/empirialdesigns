@@ -67,6 +67,11 @@ import posterOne from '@/assets/portfolio-archive/1.jpg';
 import posterTwo from '@/assets/portfolio-archive/2.jpg';
 import posterThree from '@/assets/portfolio-archive/3.jpg';
 import posterFour from '@/assets/portfolio-archive/4.jpg';
+// Client posters exported from Canva, titled by what each one shows.
+import bbCheryPoster from '@/assets/portfolio-archive/canva/bb-chery-dream-car.webp';
+import mphelaFuelPoster from '@/assets/portfolio-archive/canva/mphela-industries-fuel.webp';
+import truTalentPoster from '@/assets/portfolio-archive/canva/trufm-trutalent-loyiso.webp';
+import miLoansPoster from '@/assets/portfolio-archive/canva/mi-loans-best-offers.webp';
 import PortfolioCoverflow from '@/features/marketing/components/PortfolioCoverflow';
 import {
   Chip,
@@ -794,6 +799,10 @@ const projects: Project[] = [
 ];
 
 const posterDesigns: Project[] = [
+  { title: 'BB Louis Trichardt: Chery & BAIC', category: 'Poster Design', type: 'Vehicle finance poster · Automotive', image: bbCheryPoster },
+  { title: 'Mphela Industries: Diesel & Fuel', category: 'Poster Design', type: 'Promotional poster · Bulk fuel', image: mphelaFuelPoster },
+  { title: 'TruFM TruTalent Search: Loyiso Manzana', category: 'Poster Design', type: 'Voting campaign · Radio', image: truTalentPoster },
+  { title: 'MI Loans: Best Loan Offers', category: 'Poster Design', type: 'Promotional poster · Finance', image: miLoansPoster },
   { title: "Children's Lunch Pack", category: 'Poster Design', type: 'Promotional poster · Food', image: lunchPackPoster },
   { title: 'Genesis & Her Nails', category: 'Poster Design', type: 'Price list poster · Beauty', image: genesisNailsPoster },
   { title: 'Gudani Driving School', category: 'Poster Design', type: 'Promotional poster · Education', image: gudaniDrivingPoster },
