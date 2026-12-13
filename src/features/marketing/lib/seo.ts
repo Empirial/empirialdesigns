@@ -90,7 +90,7 @@ export const PROVINCES: ProvinceCopy[] = [
     intro:
       "EMPIRIAL is a digital studio based right here in Makhado (Louis Trichardt), building websites for businesses across Limpopo. Whether you're a law firm in Polokwane, a guesthouse in Tzaneen, an electrician in Thohoyandou, or a retailer in Phalaborwa, we build fast, mobile-friendly websites designed to turn visitors into customers.",
     reach:
-      'We work with businesses across the whole province: Makhado, Polokwane, Thohoyandou, Tzaneen, Phalaborwa, Mokopane, Giyani, and Bela-Bela: combining local market knowledge with modern web design and automation tools most agencies in the region don’t offer.',
+      'We work with businesses across the whole province: Makhado, Polokwane, Thohoyandou, Tzaneen, Phalaborwa, Mokopane, Giyani and Bela-Bela. We combine local market knowledge with modern web design and automation tools most agencies in the region don’t offer.',
   },
   {
     slug: 'web-design-mpumalanga',
