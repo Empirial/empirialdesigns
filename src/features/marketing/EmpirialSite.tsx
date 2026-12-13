@@ -218,22 +218,42 @@ export const carePlans: CarePlan[] = [
     icon: ShoppingCart,
     title: 'E-Commerce care',
     text: 'For online stores. Users are customers with accounts.',
-    tiers: [['Up to 50 users', 450], ['51 to 500 users', 850], ['501 to 2,000 users', 1500]],
+    tiers: [['Up to 50 users', 950], ['51 to 500 users', 1850], ['501 to 2,000 users', 3000]],
   },
   {
     icon: Smartphone,
     title: 'App care',
     text: 'For web and mobile apps with logins.',
-    tiers: [['Up to 50 users', 750], ['51 to 500 users', 1500], ['501 to 2,000 users', 3000]],
+    tiers: [['Up to 50 users', 1250], ['51 to 500 users', 2500], ['501 to 2,000 users', 4500]],
   },
   {
     icon: Code2,
     title: 'Custom software care',
     text: 'For full systems with staff and client portals.',
-    tiers: [['Up to 50 users', 1000], ['51 to 500 users', 2000], ['501 to 2,000 users', 4000]],
+    tiers: [['Up to 50 users', 1500], ['51 to 500 users', 3000], ['501 to 2,000 users', 5500]],
   },
 ];
 const careIncludes = ['Hosting and uptime checks', 'Security updates', 'Regular backups', 'Bug fixes', 'Small content changes', 'WhatsApp support'];
+
+// Marketing that comes with every care plan, growing with the user tier.
+// Index matches the tier rows above (up to 50, 51 to 500, 501 to 2,000).
+export const careMarketing: { users: string; label: string; points: string[] }[] = [
+  {
+    users: 'Up to 50 users',
+    label: 'Get seen',
+    points: ['4 social posts a month on one channel', 'Google Business profile kept up to date', 'Monthly performance report'],
+  },
+  {
+    users: '51 to 500 users',
+    label: 'Grow steadily',
+    points: ['8 social posts a month on two channels', 'Basic SEO checks and fixes', 'One promo campaign a month', 'Monthly performance report'],
+  },
+  {
+    users: '501 to 2,000 users',
+    label: 'Grow faster',
+    points: ['12 social posts a month on two channels', 'Ongoing SEO and one blog post a month', 'One email or promo campaign a month', 'Monthly report and a strategy call'],
+  },
+];
 
 const IconBubble = ({ icon: Icon, size = 'md' }: { icon: typeof Globe2; size?: 'md' | 'lg' }) => (
   <span
@@ -368,10 +388,10 @@ const CarePlans = () => (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <Chip>Monthly maintenance</Chip>
-        <Heading className="mt-4">Care plans, priced by users</Heading>
+        <Heading className="mt-4">Care plans with marketing, priced by users</Heading>
       </div>
       <p className="max-w-[400px] text-[15px] leading-[1.7] text-[#4a4656]">
-        Stores, apps and software need looking after. A system with 2 users costs less to run than one with 500, so you pay for the size you are.
+        We keep your store, app or software running and we market it for you every month. A system with 2 users costs less to run than one with 500, so you pay for the size you are.
       </p>
     </div>
     <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -408,6 +428,35 @@ const CarePlans = () => (
           </a>
         </div>
       ))}
+    </div>
+    <div className={`${card} mt-4 p-5 sm:p-6`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="flex items-center gap-2 text-[14px] font-semibold text-[#111]">
+          <Megaphone className="h-4 w-4 text-[#7c3aed]" /> Marketing included in every care plan
+        </p>
+        <p className="text-[13px] text-[#6b6778]">It grows with your plan size, whichever system you have.</p>
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        {careMarketing.map((tier) => (
+          <div key={tier.users} className="rounded-2xl border border-[#1b1030]/10 bg-white/60 p-4">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7c3aed]">{tier.users}</p>
+            <p className={`${display} mt-1 text-[18px] font-semibold tracking-[-0.02em] text-[#111]`}>{tier.label}</p>
+            <ul className="mt-3 space-y-2">
+              {tier.points.map((point) => (
+                <li key={point} className="flex items-start gap-2 text-[14px] leading-[1.5] text-[#2a2733]">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#efe8ff]">
+                    <Check className="h-3 w-3 text-[#7c3aed]" />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-[13px] leading-[1.6] text-[#6b6778]">
+        Want more reach? Add an SEO and Social Media plan for full management.
+      </p>
     </div>
     <div className={`${card} mt-4 p-5 sm:p-6`}>
       <p className="text-[14px] font-semibold text-[#111]">Every care plan includes</p>
