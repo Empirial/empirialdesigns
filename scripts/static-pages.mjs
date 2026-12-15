@@ -23,7 +23,7 @@
 // production deployment live.
 //
 // Keep the text in step with the React pages it mirrors (named per page).
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,6 +32,27 @@ const distDir = path.resolve(__dirname, '..', 'dist');
 const SITE = 'https://www.empirialdesigns.co.za';
 const EMPTY_ROOT = '<div id="root"></div>';
 const WHATSAPP = 'https://wa.me/27651851943';
+
+import {
+  BLOG_DESCRIPTION,
+  BLOG_H1,
+  BLOG_INTRO,
+  BLOG_TITLE,
+  articleJsonLd,
+  formatDate,
+  isArticleFile,
+  markdownToHtml,
+  parseArticle,
+  sortArticles,
+} from '../src/features/marketing/blog/blog.js';
+
+// Blog articles: one Markdown file each in src/features/marketing/blog/posts.
+const postsDir = path.resolve(__dirname, '..', 'src/features/marketing/blog/posts');
+const ARTICLES = sortArticles(
+  await Promise.all(
+    (await readdir(postsDir)).filter(isArticleFile).map(async (f) => parseArticle(await readFile(path.join(postsDir, f), 'utf8'), f)),
+  ),
+);
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -57,6 +78,7 @@ ${body}
   a('/portfolio', 'Portfolio'),
   a('/about', 'About'),
   a('/contact', 'Contact'),
+  ...(ARTICLES.length ? [a('/blog', 'Blog')] : []),
   a('/web-design-limpopo', 'Web design in Limpopo'),
   a('/web-design-makhado', 'Makhado'),
   a('/web-design-polokwane', 'Polokwane'),
@@ -263,7 +285,60 @@ ${p('Get a free, no-obligation quote. We will tell you exactly what it takes to 
 <p>${a('/contact', 'Get a free quote')}</p>`),
 });
 
-const PAGES = [home, servicesPage, ...PROVINCES.map(provincePage), ...towns.map(townPage)];
+// Mirrors BlogIndexPage and BlogArticlePage in src/features/marketing/pages/BlogPages.tsx.
+const blogCta = `${h2('Want a website that brings in customers?')}
+${p('Get a free, no-obligation quote. We will tell you exactly what it takes.')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>`;
+
+const byline = (x) => `<p style="font-size:13px;opacity:.75;letter-spacing:.08em;text-transform:uppercase"><time datetime="${x.date}">${esc(formatDate(x.date))}</time> &middot; ${esc(x.author)}</p>`;
+
+const blogIndex = {
+  route: '/blog',
+  head: {
+    title: BLOG_TITLE,
+    description: BLOG_DESCRIPTION,
+    keywords: 'business tips South Africa, website tips, get found on Google, small business marketing Limpopo, Empirial Designs blog',
+  },
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Blog</p>
+<h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">${esc(BLOG_H1)}</h1>
+${p(BLOG_INTRO, 'font-size:18px;max-width:680px;opacity:.9')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
+${h2('Latest articles')}
+${
+  ARTICLES.length
+    ? `<ul style="padding-left:20px;opacity:.9">\n${ARTICLES.map(
+        (x) => `<li><h3 style="font-size:19px;margin:16px 0 0">${a(`/blog/${x.slug}`, x.title)}</h3>${byline(x)}<p style="margin:2px 0 0">${esc(x.description)}</p></li>`,
+      ).join('\n')}\n</ul>`
+    : p('The first articles are on their way. In the meantime, send us a message and we will answer your website questions directly.')
+}
+${blogCta}`),
+};
+
+const articleStyle = 'max-width:720px;opacity:.9';
+const articlePage = (x) => ({
+  route: `/blog/${x.slug}`,
+  head: {
+    title: `${x.title} | Empirial Designs`,
+    description: x.description,
+    keywords: 'Empirial Designs blog, business tips South Africa, website tips',
+    image: x.image,
+    jsonLd: articleJsonLd(x),
+  },
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">${a('/blog', 'Blog')}</p>
+<article>
+<h1 style="font-size:48px;line-height:1.02;letter-spacing:-0.04em;margin:16px 0 0">${esc(x.title)}</h1>
+${p(x.description, 'font-size:18px;max-width:680px;opacity:.9')}
+${byline(x)}
+${x.image ? `<img src="${esc(x.image)}" alt="" style="max-width:100%;width:720px;border-radius:24px" />` : ''}
+<div style="${articleStyle}">
+${markdownToHtml(x.body)}
+</div>
+</article>
+<p>${a('/blog', 'More articles')}</p>
+${blogCta}`),
+});
+
+const PAGES = [home, servicesPage, ...PROVINCES.map(provincePage), ...towns.map(townPage), blogIndex, ...ARTICLES.map(articlePage)];
 
 // ---- head rewriting --------------------------------------------------------
 function replaceOnce(html, re, value, label) {
@@ -285,6 +360,11 @@ function withHead(html, route, head) {
   html = replaceOnce(html, /<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`, 'og:url');
   html = replaceOnce(html, /<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${t}" />`, 'twitter:title');
   html = replaceOnce(html, /<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`, 'twitter:description');
+  if (head.image) {
+    const img = esc(`${SITE}${head.image}`);
+    html = replaceOnce(html, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${img}" />`, 'og:image');
+    html = replaceOnce(html, /<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${img}" />`, 'twitter:image');
+  }
   if (head.jsonLd) {
     // Same id useSeo() uses, so the client replaces it instead of adding a second copy.
     const ld = JSON.stringify(head.jsonLd).replace(/</g, '\\u003c');
@@ -306,4 +386,18 @@ for (const page of PAGES) {
   await mkdir(outDir, { recursive: true });
   await writeFile(path.join(outDir, 'index.html'), html, 'utf8');
   console.log(`[static-pages] wrote ${path.relative(distDir, path.join(outDir, 'index.html'))}`);
+}
+
+// Blog URLs go into the sitemap automatically once there is an article, so a
+// new article needs no sitemap edit. The empty blog page is left out until then.
+if (ARTICLES.length) {
+  const sitemapPath = path.join(distDir, 'sitemap.xml');
+  const xml = await readFile(sitemapPath, 'utf8');
+  if (!xml.includes('</urlset>')) throw new Error('[static-pages] </urlset> not found in dist/sitemap.xml');
+  const entry = (loc, lastmod, priority) =>
+    `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
+  const added =
+    entry('/blog', ARTICLES[0].date, '0.7') + ARTICLES.map((x) => entry(`/blog/${x.slug}`, x.date, '0.6')).join('');
+  await writeFile(sitemapPath, xml.replace('</urlset>', `${added}</urlset>`), 'utf8');
+  console.log(`[static-pages] added /blog and ${ARTICLES.length} article(s) to sitemap.xml`);
 }

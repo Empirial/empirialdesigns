@@ -4,6 +4,7 @@ import { Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import BrandIcon from '@/components/BrandIcon';
 import workspaceImg from '@/assets/Brand ID/generated/empirial-workspace.webp';
+import { ARTICLES } from '@/features/marketing/blog/articles';
 
 // Shared pieces of the light "glass panel" site layout: a glass nav pill that
 // sits inside each page's dark photo hero, frosted panels on a blurred
@@ -223,6 +224,8 @@ export const Footer = () => (
         <div className="grid gap-2.5 text-sm text-white/70">
           <Link to="/contact" className={footerLink}>Contact us</Link>
           <Link to="/refer" className={footerLink}>Refer and earn 15%</Link>
+          {/* Shown once the first article is published. */}
+          {ARTICLES.length ? <Link to="/blog" className={footerLink}>Blog</Link> : null}
           <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>WhatsApp 065 185 1943</a>
           <a href={`mailto:${EMAIL}`} className={footerLink}>{EMAIL}</a>
           <span>Makhado, Limpopo</span>
