@@ -1091,7 +1091,7 @@ export const ContactPage = () => {
         accent="incredible"
         intro="Tell us what you are working towards and we will help you work out the smartest next step."
       >
-        <WhatsAppButton label="Chat on WhatsApp: 065 185 9143" />
+        <WhatsAppButton label="Chat on WhatsApp: 065 185 1943" />
       </PageHero>
 
       <motion.section {...fadeUp} className={`${glass} grid gap-6 p-4 sm:p-8 lg:grid-cols-[1.35fr_.65fr]`}>
@@ -1157,7 +1157,7 @@ export const ContactPage = () => {
               <p className="mt-2 text-[14px] leading-[1.7] text-[#5d5968]">{text}</p>
               {i === 0 ? (
                 <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`mt-4 inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
-                  065 185 9143 <ArrowRight className="h-4 w-4" />
+                  065 185 1943 <ArrowRight className="h-4 w-4" />
                 </a>
               ) : null}
               {i === 1 ? (
@@ -1188,7 +1188,7 @@ export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
       '@type': 'ProfessionalService',
       name: 'EMPIRIAL',
       url: `https://empirialdesigns.co.za/${copy.slug}`,
-      telephone: '+27651859143',
+      telephone: '+27651851943',
       email: 'info@empirialdesigns.co.za',
       areaServed: copy.province,
       address: {

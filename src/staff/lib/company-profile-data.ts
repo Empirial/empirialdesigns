@@ -33,7 +33,7 @@ export const COMPANY_PROFILE = {
   },
   contact: {
     email: "hello@empirialdesigns.com",
-    whatsapp: "27651859143",
+    whatsapp: "27651851943",
     website: "empirialdesigns.com",
   },
 } as const;

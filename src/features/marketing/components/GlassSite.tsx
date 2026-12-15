@@ -10,7 +10,7 @@ import workspaceImg from '@/assets/Brand ID/generated/empirial-workspace.webp';
 // backdrop, and the dark footer. Every public page is built from these so the
 // whole site reads as one design.
 
-export const WHATSAPP = 'https://wa.me/27651859143';
+export const WHATSAPP = 'https://wa.me/27651851943';
 export const EMAIL = 'info@empirialdesigns.co.za';
 export const INSTAGRAM = 'https://www.instagram.com/empirial_designs/';
 export const display = "font-['Geist',Inter,sans-serif]";
@@ -223,7 +223,7 @@ export const Footer = () => (
         <div className="grid gap-2.5 text-sm text-white/70">
           <Link to="/contact" className={footerLink}>Contact us</Link>
           <Link to="/refer" className={footerLink}>Refer and earn 15%</Link>
-          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>WhatsApp 065 185 9143</a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>WhatsApp 065 185 1943</a>
           <a href={`mailto:${EMAIL}`} className={footerLink}>{EMAIL}</a>
           <span>Makhado, Limpopo</span>
           <Link to="/staff" className={footerLink}>Staff login</Link>
