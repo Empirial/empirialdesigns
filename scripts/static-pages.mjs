@@ -31,7 +31,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '..', 'dist');
 const SITE = 'https://www.empirialdesigns.co.za';
 const EMPTY_ROOT = '<div id="root"></div>';
-const WHATSAPP = 'https://wa.me/27651851943';
+const WHATSAPP = 'https://wa.me/27651859143';
 
 import {
   BLOG_DESCRIPTION,
@@ -197,7 +197,7 @@ const provincePage = (c) => ({
       '@type': 'ProfessionalService',
       name: 'EMPIRIAL',
       url: `${SITE}/${c.slug}`,
-      telephone: '+27651851943',
+      telephone: '+27651859143',
       email: 'info@empirialdesigns.co.za',
       areaServed: c.province,
       address: { '@type': 'PostalAddress', addressLocality: 'Makhado', addressRegion: 'Limpopo', addressCountry: 'ZA' },
@@ -274,7 +274,7 @@ const townPage = (t) => ({
       '@type': 'ProfessionalService',
       name: 'EMPIRIAL',
       url: `${SITE}/${t.slug}`,
-      telephone: '+27651851943',
+      telephone: '+27651859143',
       email: 'info@empirialdesigns.co.za',
       areaServed: { '@type': 'City', name: t.province, containedInPlace: { '@type': 'AdministrativeArea', name: t.region } },
       address: { '@type': 'PostalAddress', addressLocality: 'Makhado', addressRegion: 'Limpopo', addressCountry: 'ZA' },

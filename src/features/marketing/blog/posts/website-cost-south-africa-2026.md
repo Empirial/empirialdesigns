@@ -58,4 +58,4 @@ Businesses can also get their poster posted free on our WhatsApp status. And if 
 
 ## Get a free quote
 
-Tell us about your business and we'll tell you which option fits and what it will cost. Ask for a free quote at [www.empirialdesigns.co.za/contact](/contact) or WhatsApp us on [065 185 1943](https://wa.me/27651851943).
+Tell us about your business and we'll tell you which option fits and what it will cost. Ask for a free quote at [www.empirialdesigns.co.za/contact](/contact) or WhatsApp us on [065 185 9143](https://wa.me/27651859143).
