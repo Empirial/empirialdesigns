@@ -36,23 +36,69 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "name": "EmpirialDesigns",
-        "alternateName": "EMPIRIAL",
-        "url": "https://www.empirialdesigns.co.za/",
-        "logo": "https://www.empirialdesigns.co.za/empirial-icon.png",
-        "image": "https://www.empirialdesigns.co.za/empirial-icon.png",
-        "description": "South African digital studio creating websites, apps, automation and brand systems.",
-        "telephone": "+27651851943",
-        "email": "info@empirialdesigns.co.za",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Makhado",
-          "addressRegion": "Limpopo",
-          "addressCountry": "ZA"
-        },
-        "areaServed": "ZA",
-        "sameAs": ["https://www.instagram.com/empirial_designs/"]
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.empirialdesigns.co.za/#organization",
+            "name": "Empirial Designs",
+            "alternateName": ["EMPIRIAL", "EmpirialDesigns"],
+            "url": "https://www.empirialdesigns.co.za/",
+            "logo": "https://www.empirialdesigns.co.za/empirial-icon.png",
+            "email": "info@empirialdesigns.co.za",
+            "telephone": "+27651851943",
+            "sameAs": ["https://www.instagram.com/empirial_designs/"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.empirialdesigns.co.za/#website",
+            "url": "https://www.empirialdesigns.co.za/",
+            "name": "Empirial Designs",
+            "inLanguage": "en-ZA",
+            "publisher": { "@id": "https://www.empirialdesigns.co.za/#organization" }
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://www.empirialdesigns.co.za/#business",
+            "name": "Empirial Designs",
+            "alternateName": "EMPIRIAL",
+            "url": "https://www.empirialdesigns.co.za/",
+            "logo": "https://www.empirialdesigns.co.za/empirial-icon.png",
+            "image": "https://www.empirialdesigns.co.za/empirial-icon.png",
+            "description": "Web design, app development and custom software studio in Makhado, Limpopo, building websites for businesses across Limpopo and South Africa.",
+            "telephone": "+27651851943",
+            "email": "info@empirialdesigns.co.za",
+            "priceRange": "R1,500 to R25,000",
+            "currenciesAccepted": "ZAR",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Makhado",
+              "addressRegion": "Limpopo",
+              "addressCountry": "ZA"
+            },
+            "areaServed": [
+              { "@type": "AdministrativeArea", "name": "Limpopo" },
+              { "@type": "City", "name": "Makhado" },
+              { "@type": "City", "name": "Polokwane" },
+              { "@type": "City", "name": "Thohoyandou" },
+              { "@type": "City", "name": "Tzaneen" },
+              { "@type": "AdministrativeArea", "name": "Mpumalanga" },
+              { "@type": "City", "name": "Mbombela" },
+              { "@type": "AdministrativeArea", "name": "Gauteng" },
+              { "@type": "Country", "name": "South Africa" }
+            ],
+            "parentOrganization": { "@id": "https://www.empirialdesigns.co.za/#organization" },
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Website design services",
+              "itemListElement": [
+                { "@type": "Offer", "price": "1500", "priceCurrency": "ZAR", "itemOffered": { "@type": "Service", "name": "Landing Page", "description": "One page that turns visitors into enquiries." } },
+                { "@type": "Offer", "price": "2500", "priceCurrency": "ZAR", "itemOffered": { "@type": "Service", "name": "Business Website", "description": "Your professional home online." } },
+                { "@type": "Offer", "price": "5000", "priceCurrency": "ZAR", "itemOffered": { "@type": "Service", "name": "E-Commerce Website", "description": "Sell online, 24/7." } }
+              ]
+            },
+            "sameAs": ["https://www.instagram.com/empirial_designs/"]
+          }
+        ]
       }
     </script>
     
