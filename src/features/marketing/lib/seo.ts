@@ -8,6 +8,7 @@
 // overwrites the same tags on its own mount, and a stale tag sitting around
 // between navigations is harmless (nothing reads it until the next paint).
 import { useEffect } from 'react';
+import townsData from './towns.json';
 
 export type SeoMeta = {
   title: string;
@@ -75,6 +76,13 @@ export type ProvinceCopy = {
   metaKeywords: string;
   intro: string;
   reach: string;
+  // Town pages only: a section about doing business in that town, and
+  // links to the neighbouring area pages.
+  localHeading?: string;
+  localParagraphs?: string[];
+  localPoints?: string[];
+  nearby?: string[];
+  region?: string;
 };
 
 export const PROVINCES: ProvinceCopy[] = [
@@ -120,4 +128,14 @@ export const PROVINCES: ProvinceCopy[] = [
     reach:
       "We're a Limpopo-based studio serving clients across Gauteng remotely, with the same close, direct working relationship you'd expect from someone down the road.",
   },
+];
+
+// Town pages (/web-design-makhado etc.). The copy lives in towns.json so
+// scripts/static-pages.mjs can write the same text into the built HTML.
+export const TOWNS: ProvinceCopy[] = townsData;
+
+// Short labels for links between the area pages.
+export const AREA_LINKS: { slug: string; label: string }[] = [
+  ...TOWNS.map((t) => ({ slug: t.slug, label: t.province })),
+  ...PROVINCES.map((p) => ({ slug: p.slug, label: p.province })),
 ];

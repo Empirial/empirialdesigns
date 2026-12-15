@@ -14,6 +14,8 @@ import WorkDetail from "./features/marketing/pages/WorkDetail";
 import WebDesignLimpopo from "./features/marketing/pages/WebDesignLimpopo";
 import WebDesignMpumalanga from "./features/marketing/pages/WebDesignMpumalanga";
 import WebDesignGauteng from "./features/marketing/pages/WebDesignGauteng";
+import WebDesignTown from "./features/marketing/pages/WebDesignTown";
+import { TOWNS } from "./features/marketing/lib/seo";
 import NotFound from "./pages/NotFound";
 import Auth from "./features/auth/pages/Auth";
 import Platform from "./features/platform/pages/Platform";
@@ -43,6 +45,9 @@ const App = () => (
           <Route path="/web-design-limpopo" element={<WebDesignLimpopo />} />
           <Route path="/web-design-mpumalanga" element={<WebDesignMpumalanga />} />
           <Route path="/web-design-gauteng" element={<WebDesignGauteng />} />
+          {TOWNS.map((t) => (
+            <Route key={t.slug} path={`/${t.slug}`} element={<WebDesignTown slug={t.slug} />} />
+          ))}
           <Route path="/auth" element={<Auth />} />
           {/* Platform reads useLocation() itself to decide between its own
               dashboard shell and BuilderPage for /dashboard/chat,

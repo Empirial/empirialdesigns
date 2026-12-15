@@ -258,6 +258,11 @@ export const Footer = () => (
         <Link to="/web-design-limpopo" className={footerLink}>Limpopo</Link>
         <Link to="/web-design-mpumalanga" className={footerLink}>Mpumalanga</Link>
         <Link to="/web-design-gauteng" className={footerLink}>Gauteng</Link>
+        <Link to="/web-design-makhado" className={footerLink}>Makhado</Link>
+        <Link to="/web-design-polokwane" className={footerLink}>Polokwane</Link>
+        <Link to="/web-design-thohoyandou" className={footerLink}>Thohoyandou</Link>
+        <Link to="/web-design-tzaneen" className={footerLink}>Tzaneen</Link>
+        <Link to="/web-design-nelspruit" className={footerLink}>Nelspruit</Link>
       </p>
     </div>
   </footer>

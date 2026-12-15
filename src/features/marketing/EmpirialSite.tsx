@@ -85,7 +85,7 @@ import {
   lightButton,
   press,
 } from '@/features/marketing/components/GlassSite';
-import { useSeo, type ProvinceCopy } from '@/features/marketing/lib/seo';
+import { AREA_LINKS, useSeo, type ProvinceCopy } from '@/features/marketing/lib/seo';
 
 // Inner pages of the public site (Services, Portfolio, About, Contact and the
 // province pages), in the same glass panel layout as the home page.
@@ -1190,7 +1190,9 @@ export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
       url: `https://www.empirialdesigns.co.za/${copy.slug}`,
       telephone: '+27651851943',
       email: 'info@empirialdesigns.co.za',
-      areaServed: copy.province,
+      areaServed: copy.localHeading
+        ? { '@type': 'City', name: copy.province, containedInPlace: { '@type': 'AdministrativeArea', name: copy.region } }
+        : copy.province,
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Makhado',
@@ -1229,6 +1231,46 @@ export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
           View our full services <ArrowRight className="h-4 w-4" />
         </Link>
       </motion.section>
+
+      {copy.localHeading ? (
+        <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+          <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr]">
+            <div>
+              <Chip>{copy.province}</Chip>
+              <Heading className="mt-4">{copy.localHeading}</Heading>
+              {copy.localParagraphs?.map((para) => (
+                <p key={para} className="mt-4 max-w-[560px] text-[15px] leading-[1.7] text-[#4a4656]">{para}</p>
+              ))}
+            </div>
+            <div className={`${card} p-6`}>
+              <h3 className={`${display} text-[19px] font-semibold tracking-[-0.02em] text-[#111]`}>What we set up for {copy.province} businesses</h3>
+              <ul className="mt-4 grid gap-3">
+                {copy.localPoints?.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5 text-[14px] leading-[1.6] text-[#2a2733]">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#efe8ff]">
+                      <Check className="h-3 w-3 text-[#7c3aed]" />
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          {copy.nearby?.length ? (
+            <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-[#4a4656]">
+              <span>We also build websites in</span>
+              {copy.nearby.map((slug) => {
+                const area = AREA_LINKS.find((x) => x.slug === slug);
+                return area ? (
+                  <Link key={slug} to={`/${slug}`} className={`rounded-full font-semibold text-[#111] underline underline-offset-4 ${press}`}>
+                    {area.label}
+                  </Link>
+                ) : null;
+              })}
+            </p>
+          ) : null}
+        </motion.section>
+      ) : null}
 
       <CtaBand
         title={`Ready for a website that gets found in ${copy.province}?`}

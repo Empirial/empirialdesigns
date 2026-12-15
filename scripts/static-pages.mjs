@@ -58,6 +58,11 @@ ${body}
   a('/about', 'About'),
   a('/contact', 'Contact'),
   a('/web-design-limpopo', 'Web design in Limpopo'),
+  a('/web-design-makhado', 'Makhado'),
+  a('/web-design-polokwane', 'Polokwane'),
+  a('/web-design-thohoyandou', 'Thohoyandou'),
+  a('/web-design-tzaneen', 'Tzaneen'),
+  a('/web-design-nelspruit', 'Nelspruit'),
   a('mailto:info@empirialdesigns.co.za', 'info@empirialdesigns.co.za'),
 ].join(' &middot; ')}</p>
 </div>
@@ -135,7 +140,51 @@ ${p('Get a free, no-obligation quote. We will tell you exactly what it takes to 
 <p>${a('/contact', 'Get a free quote')}</p>`),
 };
 
-const PAGES = [home, limpopo];
+// Mirrors ProvincePage with each entry of src/features/marketing/lib/towns.json
+// (the same file the React pages read, so the text cannot drift).
+const towns = JSON.parse(await readFile(path.resolve(__dirname, '..', 'src/features/marketing/lib/towns.json'), 'utf8'));
+const AREA_LABELS = {
+  ...Object.fromEntries(towns.map((t) => [t.slug, t.province])),
+  'web-design-limpopo': 'Limpopo',
+  'web-design-mpumalanga': 'Mpumalanga',
+  'web-design-gauteng': 'Gauteng',
+};
+const townPage = (t) => ({
+  route: `/${t.slug}`,
+  head: {
+    title: t.metaTitle,
+    description: t.metaDescription,
+    keywords: t.metaKeywords,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: 'EMPIRIAL',
+      url: `${SITE}/${t.slug}`,
+      telephone: '+27651851943',
+      email: 'info@empirialdesigns.co.za',
+      areaServed: { '@type': 'City', name: t.province, containedInPlace: { '@type': 'AdministrativeArea', name: t.region } },
+      address: { '@type': 'PostalAddress', addressLocality: 'Makhado', addressRegion: 'Limpopo', addressCountry: 'ZA' },
+    },
+  },
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Web design in ${esc(t.province)}</p>
+<h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">${esc(t.h1)}</h1>
+${p(t.intro, 'font-size:18px;max-width:680px;opacity:.9')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
+${h2(`What we build in ${t.province}`)}
+${p(t.reach)}
+${list(SERVICES)}
+<p>${a('/services', 'View our full services')}</p>
+${h2(t.localHeading)}
+${t.localParagraphs.map((x) => p(x)).join('\n')}
+<h3 style="font-size:19px;margin:24px 0 0">What we set up for ${esc(t.province)} businesses</h3>
+<ul style="padding-left:20px;opacity:.85">\n${t.localPoints.map((x) => `<li>${esc(x)}</li>`).join('\n')}\n</ul>
+<p>We also build websites in ${t.nearby.map((slug) => a(`/${slug}`, AREA_LABELS[slug])).join(', ')}.</p>
+${h2(`Ready for a website that gets found in ${t.province}?`)}
+${p('Get a free, no-obligation quote. We will tell you exactly what it takes to get your business showing up online.')}
+<p>${a('/contact', 'Get a free quote')}</p>`),
+});
+
+const PAGES = [home, limpopo, ...towns.map(townPage)];
 
 // ---- head rewriting --------------------------------------------------------
 function replaceOnce(html, re, value, label) {
