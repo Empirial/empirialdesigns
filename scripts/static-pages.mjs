@@ -364,6 +364,9 @@ function withHead(html, route, head) {
     const img = esc(`${SITE}${head.image}`);
     html = replaceOnce(html, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${img}" />`, 'og:image');
     html = replaceOnce(html, /<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${img}" />`, 'twitter:image');
+    // The default alt describes the logo; a page image shows something else.
+    html = html.replace(/<meta property="og:image:alt" content="[^"]*" \/>/, `<meta property="og:image:alt" content="${t}" />`);
+    html = html.replace(/<meta name="twitter:image:alt" content="[^"]*" \/>/, `<meta name="twitter:image:alt" content="${t}" />`);
   }
   if (head.jsonLd) {
     // Same id useSeo() uses, so the client replaces it instead of adding a second copy.
