@@ -150,7 +150,7 @@ const PROVINCES = [
     slug: 'web-design-mpumalanga',
     province: 'Mpumalanga',
     h1: 'Web Design in Mpumalanga for Businesses Ready to Grow',
-    metaTitle: 'Web Design in Mpumalanga | EMPIRIAL',
+    metaTitle: 'Website Design in Mpumalanga & Nelspruit | Empirial Designs',
     metaDescription:
       'Professional website design for businesses in Mpumalanga: Mbombela, eMalahleni, Middelburg, Secunda & more. Fast, affordable sites built by EMPIRIAL.',
     metaKeywords:
@@ -159,6 +159,16 @@ const PROVINCES = [
       "EMPIRIAL builds websites and digital systems for businesses across Mpumalanga, from Mbombela (Nelspruit) to eMalahleni (Witbank), Middelburg, Secunda, and Barberton. If your business isn't showing up when local customers search for you online, that's exactly what we fix.",
     reach:
       'We design mobile-friendly, high-converting websites, and back them with automation and SEO support so your business keeps showing up, not just on launch day.',
+    city: {
+      heading: 'Website design in Nelspruit (Mbombela)',
+      paragraphs: [
+        'Empirial Designs builds websites for businesses in Nelspruit (Mbombela) and across Mpumalanga. We work with you remotely over WhatsApp and email, from the first brief to the day your site goes live.',
+        'Our prices are clear from the start: a landing page is R1,500, a business website is R2,500 and an online store is R5,000.',
+      ],
+      linkPrefix: 'Read more about our',
+      linkText: 'website design in Nelspruit',
+      linkSlug: 'web-design-nelspruit',
+    },
   },
   {
     slug: 'web-design-gauteng',
@@ -201,6 +211,9 @@ ${h2(`What we build in ${c.province}`)}
 ${p(c.reach)}
 ${list(SERVICES)}
 <p>${a('/services', 'View our full services')}</p>
+${c.city ? `${h2(c.city.heading)}
+${c.city.paragraphs.map((x) => p(x)).join('\n')}
+<p>${esc(c.city.linkPrefix)} ${a(`/${c.city.linkSlug}`, c.city.linkText)}.</p>` : ''}
 ${h2(`Ready for a website that gets found in ${c.province}?`)}
 ${p('Get a free, no-obligation quote. We will tell you exactly what it takes to get your business showing up online.')}
 <p>${a('/contact', 'Get a free quote')}</p>`),

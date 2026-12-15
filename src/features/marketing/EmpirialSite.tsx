@@ -1232,6 +1232,23 @@ export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
         </Link>
       </motion.section>
 
+      {copy.city ? (
+        <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
+          <Chip>{copy.province}</Chip>
+          <Heading className="mt-4">{copy.city.heading}</Heading>
+          {copy.city.paragraphs.map((para) => (
+            <p key={para} className="mt-4 max-w-[640px] text-[15px] leading-[1.7] text-[#4a4656]">{para}</p>
+          ))}
+          <p className="mt-4 max-w-[640px] text-[15px] leading-[1.7] text-[#4a4656]">
+            {copy.city.linkPrefix}{' '}
+            <Link to={`/${copy.city.linkSlug}`} className={`rounded-sm font-semibold text-[#111] underline underline-offset-4 ${press}`}>
+              {copy.city.linkText}
+            </Link>
+            .
+          </p>
+        </motion.section>
+      ) : null}
+
       {copy.localHeading ? (
         <motion.section {...fadeUp} className={`${glass} p-6 sm:p-10`}>
           <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr]">
