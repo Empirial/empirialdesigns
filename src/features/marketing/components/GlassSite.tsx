@@ -30,6 +30,7 @@ export const navItems: [string, string][] = [
   ['Referral Program', '/refer'],
   ['Portfolio', '/portfolio'],
   ['About', '/about'],
+  ['Blog', '/blog'],
   ['Contact', '/contact'],
 ];
 
