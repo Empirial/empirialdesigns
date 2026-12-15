@@ -109,8 +109,8 @@ const Hero = () => (
           We design, build and grow websites, apps and software for South African businesses.
         </p>
         <div className="mt-9 flex flex-wrap items-center gap-5">
-          <Link to="/portfolio" className={`inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-4 text-base font-semibold text-[#111] ${press}`}>
-            View our work <ArrowRight className="h-[18px] w-[18px]" />
+          <Link to="/contact" className={`inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-4 text-base font-semibold text-[#111] ${press}`}>
+            Get a free quote <ArrowRight className="h-[18px] w-[18px]" />
           </Link>
           <a
             href={WHATSAPP}
@@ -123,6 +123,9 @@ const Hero = () => (
             </span>
             Chat on WhatsApp
           </a>
+          <Link to="/portfolio" className={`inline-flex items-center gap-2 rounded-full text-base font-medium text-white/85 hover:text-white ${press}`}>
+            View our work <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </motion.div>
       <motion.div
@@ -157,7 +160,7 @@ const About = () => (
       <Chip>About Us</Chip>
       <Heading className="mt-5">Built in Limpopo, made for business</Heading>
       <p className="mt-5 max-w-[380px] text-[15px] leading-[1.7] text-[#4a4656]">
-        Empirial Designs is a web, app and software engineering studio in Makhado. We build websites, mobile apps and custom systems that help businesses run and grow.
+        Empirial Designs is a web, app and software engineering studio in Makhado. We build websites, mobile apps and custom systems that help businesses run and grow. We work with clients across South Africa and internationally, remotely over WhatsApp and email.
       </p>
       <Link to="/about" className={`mt-7 inline-flex items-center gap-2.5 rounded-full bg-[#111] px-6 py-3.5 text-sm font-semibold text-white ${press}`}>
         Learn more <ArrowRight className="h-4 w-4" />

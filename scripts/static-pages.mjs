@@ -76,9 +76,9 @@ const home = {
   root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Web, app and software studio</p>
 <h1 style="font-size:64px;line-height:.95;letter-spacing:-0.045em;margin:16px 0 0">Ideas to Reality</h1>
 ${p('We design, build and grow websites, apps and software for South African businesses.', 'font-size:19px;max-width:520px;opacity:.9')}
-<p>${a('/portfolio', 'View our work')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')} &middot; ${a('/portfolio', 'View our work')}</p>
 ${h2('Built in Limpopo, made for business')}
-${p('Empirial Designs is a web, app and software engineering studio in Makhado. We build websites, mobile apps and custom systems that help businesses run and grow.')}
+${p('Empirial Designs is a web, app and software engineering studio in Makhado. We build websites, mobile apps and custom systems that help businesses run and grow. We work with clients across South Africa and internationally, remotely over WhatsApp and email.')}
 ${h2('What We Offer')}
 ${list([
   ['Web Development', 'Business websites and online stores.'],
@@ -107,37 +107,116 @@ const SERVICES = [
 ];
 
 // Mirrors ProvincePage in src/features/marketing/EmpirialSite.tsx with the
-// Limpopo entry of PROVINCES in src/features/marketing/lib/seo.ts.
-const limpopo = {
-  route: '/web-design-limpopo',
-  head: {
-    title: 'Web Design in Limpopo | EMPIRIAL',
-    description:
+// PROVINCES entries in src/features/marketing/lib/seo.ts. Keep the text below
+// in step with that file.
+const PROVINCES = [
+  {
+    slug: 'web-design-limpopo',
+    province: 'Limpopo',
+    h1: 'Web Design in Limpopo That Gets Your Business Found',
+    metaTitle: 'Web Design in Limpopo | EMPIRIAL',
+    metaDescription:
       'Affordable, professional website design for businesses across Limpopo: Makhado, Polokwane, Thohoyandou, Tzaneen & more. Get a free quote from EMPIRIAL today.',
-    keywords:
+    metaKeywords:
       'web design Limpopo, website design Makhado, web designer Louis Trichardt, website design Polokwane, EMPIRIAL Limpopo, Empirial Designs',
+    intro:
+      "EMPIRIAL is a digital studio based right here in Makhado (Louis Trichardt), building websites for businesses across Limpopo. Whether you're a law firm in Polokwane, a guesthouse in Tzaneen, an electrician in Thohoyandou, or a retailer in Phalaborwa, we build fast, mobile-friendly websites designed to turn visitors into customers.",
+    reach:
+      'We work with businesses across the whole province: Makhado, Polokwane, Thohoyandou, Tzaneen, Phalaborwa, Mokopane, Giyani and Bela-Bela. We combine local market knowledge with modern web design and automation tools most agencies in the region don’t offer.',
+  },
+  {
+    slug: 'web-design-mpumalanga',
+    province: 'Mpumalanga',
+    h1: 'Web Design in Mpumalanga for Businesses Ready to Grow',
+    metaTitle: 'Web Design in Mpumalanga | EMPIRIAL',
+    metaDescription:
+      'Professional website design for businesses in Mpumalanga: Mbombela, eMalahleni, Middelburg, Secunda & more. Fast, affordable sites built by EMPIRIAL.',
+    metaKeywords:
+      'web design Mpumalanga, website design Mbombela, web designer Nelspruit, website design eMalahleni, EMPIRIAL Mpumalanga, Empirial Designs',
+    intro:
+      "EMPIRIAL builds websites and digital systems for businesses across Mpumalanga, from Mbombela (Nelspruit) to eMalahleni (Witbank), Middelburg, Secunda, and Barberton. If your business isn't showing up when local customers search for you online, that's exactly what we fix.",
+    reach:
+      'We design mobile-friendly, high-converting websites, and back them with automation and SEO support so your business keeps showing up, not just on launch day.',
+  },
+  {
+    slug: 'web-design-gauteng',
+    province: 'Gauteng',
+    h1: 'Web Design in Gauteng, Built to Perform, Not Just Look Good',
+    metaTitle: 'Web Design in Gauteng | EMPIRIAL',
+    metaDescription:
+      'Website design and digital automation for businesses in Gauteng: Johannesburg, Pretoria, Centurion, Sandton & Midrand. Get a free quote from EMPIRIAL.',
+    metaKeywords:
+      'web design Gauteng, website design Johannesburg, web designer Pretoria, website design Centurion, EMPIRIAL Gauteng, Empirial Designs',
+    intro:
+      'EMPIRIAL builds websites, apps, and automation systems for businesses across Gauteng: Johannesburg, Pretoria, Centurion, Sandton, and Midrand. We combine clean, modern design with the technical SEO foundations most cheaper website builders skip, so your site actually gets found.',
+    reach:
+      "We're a Limpopo-based studio serving clients across Gauteng remotely, with the same close, direct working relationship you'd expect from someone down the road.",
+  },
+];
+
+const provincePage = (c) => ({
+  route: `/${c.slug}`,
+  head: {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    keywords: c.metaKeywords,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'ProfessionalService',
       name: 'EMPIRIAL',
-      url: `${SITE}/web-design-limpopo`,
+      url: `${SITE}/${c.slug}`,
       telephone: '+27651851943',
       email: 'info@empirialdesigns.co.za',
-      areaServed: 'Limpopo',
+      areaServed: c.province,
       address: { '@type': 'PostalAddress', addressLocality: 'Makhado', addressRegion: 'Limpopo', addressCountry: 'ZA' },
     },
   },
-  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Web design in Limpopo</p>
-<h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">Web Design in Limpopo That Gets Your Business Found</h1>
-${p("EMPIRIAL is a digital studio based right here in Makhado (Louis Trichardt), building websites for businesses across Limpopo. Whether you're a law firm in Polokwane, a guesthouse in Tzaneen, an electrician in Thohoyandou, or a retailer in Phalaborwa, we build fast, mobile-friendly websites designed to turn visitors into customers.", 'font-size:18px;max-width:680px;opacity:.9')}
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Web design in ${esc(c.province)}</p>
+<h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">${esc(c.h1)}</h1>
+${p(c.intro, 'font-size:18px;max-width:680px;opacity:.9')}
 <p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
-${h2('What we build in Limpopo')}
-${p('We work with businesses across the whole province: Makhado, Polokwane, Thohoyandou, Tzaneen, Phalaborwa, Mokopane, Giyani and Bela-Bela. We combine local market knowledge with modern web design and automation tools most agencies in the region don’t offer.')}
+${h2(`What we build in ${c.province}`)}
+${p(c.reach)}
 ${list(SERVICES)}
 <p>${a('/services', 'View our full services')}</p>
-${h2('Ready for a website that gets found in Limpopo?')}
+${h2(`Ready for a website that gets found in ${c.province}?`)}
 ${p('Get a free, no-obligation quote. We will tell you exactly what it takes to get your business showing up online.')}
 <p>${a('/contact', 'Get a free quote')}</p>`),
+});
+
+// Mirrors ServicesPage in src/features/marketing/EmpirialSite.tsx (the
+// `services` list there, with its prices).
+const servicesPage = {
+  route: '/services',
+  head: {
+    title: 'Services and Pricing | Empirial Designs',
+    description:
+      'Landing pages from R1,500, websites from R2,500, e-commerce from R5,000, apps, custom software, AI automation and SEO. Clear, fixed prices from Empirial Designs in Limpopo.',
+    keywords:
+      'website design prices South Africa, web design Limpopo, landing page, business website, e-commerce website, app development, AI automation, SEO, Empirial Designs',
+  },
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Services and pricing</p>
+<h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">Clear prices for serious digital work</h1>
+${p('Websites, online stores, apps, custom software, AI agents and SEO. One fixed price per service, so you know the cost before we start.', 'font-size:18px;max-width:680px;opacity:.9')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
+${h2('Projects we build and hand over')}
+${p('Pay once. We design, build, launch and hand it over to you.')}
+${list([
+  ['Landing Page: R1,500', 'A single, focused page for one offer, event or product. Ideal when you need to start advertising quickly and want every visitor to call, message or fill in a form.'],
+  ['Business Website: R2,500', 'A full website that explains who you are, what you offer and how to reach you. Built so customers trust you at first look and can find you on Google and on the map.'],
+  ['E-Commerce Website: R5,000', 'An online store where customers browse your products, pay securely and get a receipt, while you manage orders and stock from your own dashboard.'],
+  ['Application Development: from R15,000', 'A web or mobile app with user accounts, built for your customers or your team to use every day. Price depends on the number of screens and features.'],
+  ['Custom Software Development: from R25,000', 'A complete system built for your business: a public website that brings customers in, and a web application behind it where you, your staff and your clients log in to do the work.'],
+])}
+${h2('Plans that keep working')}
+${p('Pick a plan, change it any month. No hidden extras.')}
+${list([
+  ['AI Automation: R1,500, R3,500 or R7,500 a month', 'We build AI agents that answer customers, capture leads, follow up and handle repeat admin, then keep them running and improving every month.'],
+  ['SEO & Social Media Management: R1,500, R3,000 or R5,000 a month', 'We help customers find you on Google and keep your social pages active, with a report every month that shows what changed.'],
+])}
+${h2('Not sure which one fits? Ask us.')}
+${p('Send a short message and we will point you to the right service and price.')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>`),
 };
 
 // Mirrors ProvincePage with each entry of src/features/marketing/lib/towns.json
@@ -184,7 +263,7 @@ ${p('Get a free, no-obligation quote. We will tell you exactly what it takes to 
 <p>${a('/contact', 'Get a free quote')}</p>`),
 });
 
-const PAGES = [home, limpopo, ...towns.map(townPage)];
+const PAGES = [home, servicesPage, ...PROVINCES.map(provincePage), ...towns.map(townPage)];
 
 // ---- head rewriting --------------------------------------------------------
 function replaceOnce(html, re, value, label) {
