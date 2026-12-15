@@ -312,7 +312,7 @@ const Gallery = ({ study }: { study: CaseStudy }) => {
                 {s.caption}
               </span>
             ) : (
-              <img src={s.src} alt="" className="h-full w-full object-cover object-top" />
+              <img src={s.src} alt={s.caption} loading="lazy" className="h-full w-full object-cover object-top" />
             )}
           </button>
         ))}

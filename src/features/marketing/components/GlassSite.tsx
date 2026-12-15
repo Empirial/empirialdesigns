@@ -142,7 +142,7 @@ export const PageHero = ({
   children?: ReactNode;
 }) => (
   <section className="relative isolate z-30 min-h-[520px] overflow-hidden rounded-[32px] bg-[#07060b] shadow-[0_30px_70px_-30px_rgba(27,16,48,.55)]">
-    <img src={image} alt="" className={`absolute inset-0 -z-10 h-full w-full object-cover ${imagePos}`} />
+    <img src={image} alt="" fetchPriority="high" className={`absolute inset-0 -z-10 h-full w-full object-cover ${imagePos}`} />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,6,11,.92)_0%,rgba(7,6,11,.7)_45%,rgba(7,6,11,.25)_80%,rgba(7,6,11,.4)_100%)]" />
     <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_50%,rgba(7,6,11,.7)_100%)]" />
     <Nav />

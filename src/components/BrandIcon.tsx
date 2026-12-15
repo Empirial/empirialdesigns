@@ -1,4 +1,6 @@
-import EmpirialIcon from '@/assets/Brand ID/empirial-icon.png';
+// 512px WebP copy of empirial-icon.png (2 KB instead of 1.3 MB); it shows
+// at 46px at most, so the full-size PNG only slowed every page down.
+import EmpirialIcon from '@/assets/Brand ID/empirial-icon-512.webp';
 
 // The source mark (src/assets/Brand ID/empirial-icon.png) sits on a large
 // padded square canvas, so a plain <img> with object-cover renders it as a
