@@ -86,6 +86,7 @@ import {
   press,
 } from '@/features/marketing/components/GlassSite';
 import { AREA_LINKS, useSeo, type ProvinceCopy } from '@/features/marketing/lib/seo';
+import projectsData from '@/features/marketing/lib/projects.json';
 
 // Inner pages of the public site (Services, Portfolio, About, Contact and the
 // province pages), in the same glass panel layout as the home page.
@@ -769,30 +770,43 @@ export const ReferPage = () => {
 
 type Project = { title: string; category: string; type: string; image: string; url?: string; logo?: string; caseStudy?: string };
 
-const projects: Project[] = [
-  { title: 'SmiteTrade', category: 'Apps', type: 'Retail software · Web app · Website', image: smiteTradeHero, url: 'https://smitetrade.co.za', caseStudy: 'smitetrade' },
-  { title: 'MrPDF', category: 'Apps', type: 'Document software · Website · App', image: mrpdfHero, url: 'https://mrpdf.co.za', caseStudy: 'mrpdf' },
-  { title: 'CareerGate', category: 'Websites', type: 'Career platform · Website · Digital experience', image: careergateHero, url: 'https://careergate.co.za' },
-  { title: 'Pitchly', category: 'AI & Automation', type: 'AI outreach software · App', image: pitchlyHero, url: 'https://pitchly-5e336.web.app', caseStudy: 'pitchly' },
-  { title: 'Zion', category: 'Apps', type: 'AI trading software · Android app', image: zionHero, url: 'https://apex-905a6.web.app/', caseStudy: 'zion' },
-  { title: 'Samtambani', category: 'Websites', type: 'Business website · Digital experience', image: samtambaniHero, url: 'https://samtambani.netlify.app' },
-  { title: 'Little Saints', category: 'Websites', type: 'Business website · Brand experience', image: littleSaintsHero, url: 'https://littlesaints.co.za' },
-  { title: 'M Bendla-M Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: mBendlaMAttorneysHero, url: 'https://www.mbendelamtattorneys.co.za', logo: mbendelaLogo },
-  { title: 'NNA Electricals', category: 'Websites', type: 'Business website · Services', image: nnaElectricalsHero, url: 'https://nnaelectrical.co.za/' },
-  { title: 'Mphela Industries', category: 'Websites', type: 'Business website · Digital presence', image: mphelaIndustriesHero, url: 'https://mphelaindus.web.app/', logo: mphelaLogo },
-  { title: 'GoGo Carwash', category: 'Websites', type: 'Service website · Local business', image: gogoCarwashHero, url: 'https://gogocarwash1.netlify.app' },
-  { title: "Bong's Kitchen", category: 'E-commerce', type: 'Food brand · Website · Menu experience', image: bongsKitchenHero, url: 'https://bongskitchen.netlify.app' },
-  { title: 'Empirial Quizines', category: 'Branding', type: 'Food brand · Visual identity · Website', image: empirialQuizinesHero, url: 'https://empirialquizines.netlify.app' },
-  { title: 'Empirial Academy', category: 'Websites', type: 'Education platform · Website', image: empirialAcademyHero, url: 'https://empirialacademy.netlify.app' },
-  { title: 'UreSure', category: 'Apps', type: 'Digital product · App concept', image: uresureHero, url: 'https://uresure.netlify.app' },
-  { title: 'YT Shika Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: ytShikaAttorneysHero, url: 'https://ytshikaattonerys.netlify.app/', logo: ytShikaLogo },
-  { title: 'Empirial Coffee', category: 'E-commerce', type: 'Coffee brand · Website · E-commerce', image: empirialCoffeeHero, url: 'https://empirialcoffee.netlify.app' },
-  { title: 'Empirial Estate', category: 'Websites', type: 'Property website · Digital experience', image: empirialEstateHero, url: 'https://empirialestate.netlify.app' },
-  { title: 'Empirial Pastry', category: 'E-commerce', type: 'Food brand · Website · E-commerce', image: empirialPastryHero, url: 'https://empirialpastry.netlify.app' },
-  { title: 'Empirial Attorneys', category: 'Websites', type: 'Legal website · Professional services', image: empirialAttorneysHero, url: 'https://empirialattorney.netlify.app/', logo: empirialAttorneysLogo },
-  { title: 'Miss Empirial SA', category: 'Branding', type: 'Personal brand · Campaign website', image: missEmpirialSaHero, url: 'https://missempirialsa.netlify.app' },
-  { title: 'Siyalele Projects', category: 'Websites', type: 'Business website · Project showcase', image: siyaleleProjectsHero, url: 'https://siyaleleprojects.netlify.app', logo: siyaleleLogo },
-];
+// Project names, types and links live in lib/projects.json, which
+// scripts/static-pages.mjs also reads to write /portfolio as static HTML,
+// so the text Google reads cannot drift from this page.
+const projectImages: Record<string, string> = {
+  'smite-trade-hero': smiteTradeHero,
+  'mrpdf-hero': mrpdfHero,
+  'careergate-hero': careergateHero,
+  'zion-hero': zionHero,
+  'samtambani-hero': samtambaniHero,
+  'little-saints-hero': littleSaintsHero,
+  'm-bendla-m-attorneys-hero': mBendlaMAttorneysHero,
+  'nna-electricals-hero': nnaElectricalsHero,
+  'mphela-industries-hero': mphelaIndustriesHero,
+  'gogo-carwash-hero': gogoCarwashHero,
+  'bongs-kitchen-hero': bongsKitchenHero,
+  'empirial-quizines-hero': empirialQuizinesHero,
+  'empirial-academy-hero': empirialAcademyHero,
+  'uresure-hero': uresureHero,
+  'yt-shika-attorneys-hero': ytShikaAttorneysHero,
+  'empirial-coffee-hero': empirialCoffeeHero,
+  'empirial-estate-hero': empirialEstateHero,
+  'empirial-pastry-hero': empirialPastryHero,
+  'empirial-attorneys-hero': empirialAttorneysHero,
+  'miss-empirial-sa-hero': missEmpirialSaHero,
+  'siyalele-projects-hero': siyaleleProjectsHero,
+  'pitchly-hero': pitchlyHero,
+};
+
+const projectLogos: Record<string, string> = {
+  'M Bendla-M Attorneys': mbendelaLogo,
+  'Mphela Industries': mphelaLogo,
+  'YT Shika Attorneys': ytShikaLogo,
+  'Empirial Attorneys': empirialAttorneysLogo,
+  'Siyalele Projects': siyaleleLogo,
+};
+
+const projects: Project[] = projectsData.map((p) => ({ ...p, image: projectImages[p.image], logo: projectLogos[p.title] }));
 
 const posterDesigns: Project[] = [
   { title: "Children's Lunch Pack", category: 'Poster Design', type: 'Promotional poster · Food', image: lunchPackPoster },
@@ -852,6 +866,12 @@ const ProjectCard = ({ project }: { project: Project }) =>
   );
 
 export const PortfolioPage = () => {
+  useSeo({
+    title: "Portfolio: Websites and Apps We've Built | Empirial Designs",
+    description:
+      'See websites, apps and online stores built by Empirial Designs in Makhado, Limpopo, for businesses across South Africa.',
+    path: '/portfolio',
+  });
   const [filter, setFilter] = useState('All');
   const visible = filter === 'All' ? projects : projects.filter((p) => p.category === filter);
 

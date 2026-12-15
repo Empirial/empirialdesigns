@@ -298,6 +298,60 @@ ${p('Get a free, no-obligation quote. We will tell you exactly what it takes to 
 <p>${a('/contact', 'Get a free quote')}</p>`),
 });
 
+// Mirrors PortfolioPage in src/features/marketing/EmpirialSite.tsx. The
+// project names, types and links come from lib/projects.json, the same file
+// the React page reads. Each screenshot is the hashed copy Vite wrote to
+// dist/assets (named after the file in src/assets/portfolio); a project whose
+// copy can't be found is listed without its picture.
+const PROJECTS = JSON.parse(await readFile(path.resolve(__dirname, '..', 'src/features/marketing/lib/projects.json'), 'utf8'));
+const builtAssets = await readdir(path.join(distDir, 'assets')).catch(() => []);
+const projectImage = (key) => {
+  // Keys are file names from src/assets/portfolio: lower-case letters, digits and hyphens.
+  const re = new RegExp(`^${key}-[A-Za-z0-9_-]{6,12}\\.jpg$`);
+  const file = builtAssets.find((f) => re.test(f));
+  if (!file) console.warn(`[static-pages] no built image for ${key}; listing that project without it`);
+  return file ? `/assets/${file}` : null;
+};
+// The poster titles and types: `posterDesigns` in EmpirialSite.tsx.
+const POSTERS = [
+  ["Children's Lunch Pack", 'Promotional poster · Food'],
+  ['Genesis & Her Nails', 'Price list poster · Beauty'],
+  ['Gudani Driving School', 'Promotional poster · Education'],
+  ['Our Menu', 'Menu design · Food & hospitality'],
+  ['Website Design', 'Campaign poster · Digital services'],
+  ['TT Resellers: Arthur Ford', 'Product poster · Fragrance'],
+  ['TT Resellers: Exclusive Range', 'Product range poster · Body care'],
+];
+const portfolioPage = {
+  route: '/portfolio',
+  head: {
+    title: "Portfolio: Websites and Apps We've Built | Empirial Designs",
+    description:
+      'See websites, apps and online stores built by Empirial Designs in Makhado, Limpopo, for businesses across South Africa.',
+    keywords:
+      'web design portfolio South Africa, website examples Limpopo, apps built in South Africa, Empirial Designs portfolio, Empirial Designs work',
+  },
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Our Portfolio</p>
+<h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">Our work</h1>
+${p(`${PROJECTS.length} live websites, apps and platforms we designed and built, plus posters and campaigns.`, 'font-size:18px;max-width:680px;opacity:.9')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')} &middot; ${a('/work', 'Read our software project reviews')}</p>
+${PROJECTS.map((x) => {
+  const img = projectImage(x.image);
+  return `<section>
+${h2(x.title)}
+${p(x.type)}
+${img ? `<img src="${esc(img)}" alt="${esc(`${x.title} website`)}" loading="lazy" width="640" height="400" style="max-width:100%;height:auto;border-radius:18px" />` : ''}
+<p>${x.caseStudy ? `${a(`/work/${x.caseStudy}`, 'Read the project review')} &middot; ` : ''}${a(x.url, `Visit ${x.title}`)}</p>
+</section>`;
+}).join('\n')}
+${h2('Campaigns made to stand out')}
+${p('Promotional posters, menus and price lists designed for real businesses.')}
+${list(POSTERS)}
+${h2('Want your business here next?')}
+${p('Tell us what you want to build and we will show you how we would do it.')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a('/services', 'See our prices')}</p>`),
+};
+
 // Mirrors BlogIndexPage and BlogArticlePage in src/features/marketing/pages/BlogPages.tsx.
 const blogCta = `${h2('Want a website that brings in customers?')}
 ${p('Get a free, no-obligation quote. We will tell you exactly what it takes.')}
@@ -351,7 +405,7 @@ ${markdownToHtml(x.body)}
 ${blogCta}`),
 });
 
-const PAGES = [home, servicesPage, ...PROVINCES.map(provincePage), ...towns.map(townPage), blogIndex, ...ARTICLES.map(articlePage)];
+const PAGES = [home, servicesPage, portfolioPage, ...PROVINCES.map(provincePage), ...towns.map(townPage), blogIndex, ...ARTICLES.map(articlePage)];
 
 // ---- head rewriting --------------------------------------------------------
 function replaceOnce(html, re, value, label) {

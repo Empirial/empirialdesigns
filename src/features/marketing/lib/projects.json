@@ -1,0 +1,160 @@
+[
+  {
+    "title": "SmiteTrade",
+    "category": "Apps",
+    "type": "Retail software · Web app · Website",
+    "image": "smite-trade-hero",
+    "url": "https://smitetrade.co.za",
+    "caseStudy": "smitetrade"
+  },
+  {
+    "title": "MrPDF",
+    "category": "Apps",
+    "type": "Document software · Website · App",
+    "image": "mrpdf-hero",
+    "url": "https://mrpdf.co.za",
+    "caseStudy": "mrpdf"
+  },
+  {
+    "title": "CareerGate",
+    "category": "Websites",
+    "type": "Career platform · Website · Digital experience",
+    "image": "careergate-hero",
+    "url": "https://careergate.co.za"
+  },
+  {
+    "title": "Pitchly",
+    "category": "AI & Automation",
+    "type": "AI outreach software · App",
+    "image": "pitchly-hero",
+    "url": "https://pitchly-5e336.web.app",
+    "caseStudy": "pitchly"
+  },
+  {
+    "title": "Zion",
+    "category": "Apps",
+    "type": "AI trading software · Android app",
+    "image": "zion-hero",
+    "url": "https://apex-905a6.web.app/",
+    "caseStudy": "zion"
+  },
+  {
+    "title": "Samtambani",
+    "category": "Websites",
+    "type": "Business website · Digital experience",
+    "image": "samtambani-hero",
+    "url": "https://samtambani.netlify.app"
+  },
+  {
+    "title": "Little Saints",
+    "category": "Websites",
+    "type": "Business website · Brand experience",
+    "image": "little-saints-hero",
+    "url": "https://littlesaints.co.za"
+  },
+  {
+    "title": "M Bendla-M Attorneys",
+    "category": "Websites",
+    "type": "Legal website · Professional services",
+    "image": "m-bendla-m-attorneys-hero",
+    "url": "https://www.mbendelamtattorneys.co.za"
+  },
+  {
+    "title": "NNA Electricals",
+    "category": "Websites",
+    "type": "Business website · Services",
+    "image": "nna-electricals-hero",
+    "url": "https://nnaelectrical.co.za/"
+  },
+  {
+    "title": "Mphela Industries",
+    "category": "Websites",
+    "type": "Business website · Digital presence",
+    "image": "mphela-industries-hero",
+    "url": "https://mphelaindus.web.app/"
+  },
+  {
+    "title": "GoGo Carwash",
+    "category": "Websites",
+    "type": "Service website · Local business",
+    "image": "gogo-carwash-hero",
+    "url": "https://gogocarwash1.netlify.app"
+  },
+  {
+    "title": "Bong's Kitchen",
+    "category": "E-commerce",
+    "type": "Food brand · Website · Menu experience",
+    "image": "bongs-kitchen-hero",
+    "url": "https://bongskitchen.netlify.app"
+  },
+  {
+    "title": "Empirial Quizines",
+    "category": "Branding",
+    "type": "Food brand · Visual identity · Website",
+    "image": "empirial-quizines-hero",
+    "url": "https://empirialquizines.netlify.app"
+  },
+  {
+    "title": "Empirial Academy",
+    "category": "Websites",
+    "type": "Education platform · Website",
+    "image": "empirial-academy-hero",
+    "url": "https://empirialacademy.netlify.app"
+  },
+  {
+    "title": "UreSure",
+    "category": "Apps",
+    "type": "Digital product · App concept",
+    "image": "uresure-hero",
+    "url": "https://uresure.netlify.app"
+  },
+  {
+    "title": "YT Shika Attorneys",
+    "category": "Websites",
+    "type": "Legal website · Professional services",
+    "image": "yt-shika-attorneys-hero",
+    "url": "https://ytshikaattonerys.netlify.app/"
+  },
+  {
+    "title": "Empirial Coffee",
+    "category": "E-commerce",
+    "type": "Coffee brand · Website · E-commerce",
+    "image": "empirial-coffee-hero",
+    "url": "https://empirialcoffee.netlify.app"
+  },
+  {
+    "title": "Empirial Estate",
+    "category": "Websites",
+    "type": "Property website · Digital experience",
+    "image": "empirial-estate-hero",
+    "url": "https://empirialestate.netlify.app"
+  },
+  {
+    "title": "Empirial Pastry",
+    "category": "E-commerce",
+    "type": "Food brand · Website · E-commerce",
+    "image": "empirial-pastry-hero",
+    "url": "https://empirialpastry.netlify.app"
+  },
+  {
+    "title": "Empirial Attorneys",
+    "category": "Websites",
+    "type": "Legal website · Professional services",
+    "image": "empirial-attorneys-hero",
+    "url": "https://empirialattorney.netlify.app/"
+  },
+  {
+    "title": "Miss Empirial SA",
+    "category": "Branding",
+    "type": "Personal brand · Campaign website",
+    "image": "miss-empirial-sa-hero",
+    "url": "https://missempirialsa.netlify.app"
+  },
+  {
+    "title": "Siyalele Projects",
+    "category": "Websites",
+    "type": "Business website · Project showcase",
+    "image": "siyalele-projects-hero",
+    "url": "https://siyaleleprojects.netlify.app"
+  }
+]
