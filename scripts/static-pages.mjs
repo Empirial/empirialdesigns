@@ -1,0 +1,181 @@
+// Build-time static content for crawlers, for a few key public pages.
+//
+// The site is a client-rendered SPA, so the raw HTML that Google (or any
+// plain fetch) got for every route was an empty <div id="root"></div>:
+// no H1, no headings, no text. scripts/prerender.mjs was meant to fix that,
+// but it needs a Playwright browser that the Vercel build image doesn't
+// have, so it always skips there.
+//
+// This script needs no browser. It runs after `vite build` and:
+//   1. copies the untouched SPA shell to dist/spa.html. vercel.json rewrites
+//      every route without a real file to /spa.html, so pages not listed
+//      below keep getting the plain shell.
+//   2. for each page in PAGES, writes dist/<route>/index.html: the shell with
+//      that page's own title, description, canonical and Open Graph tags,
+//      plus its real headings and copy inside #root.
+//
+// Visitors see this text only until the JS bundle loads; React's
+// createRoot().render() then replaces the contents of #root as normal, and
+// useSeo() sets the same head tags on the client.
+//
+// Unlike prerender.mjs this fails the build on error, because vercel.json
+// depends on dist/spa.html existing. A failed build leaves the current
+// production deployment live.
+//
+// Keep the text in step with the React pages it mirrors (named per page).
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, '..', 'dist');
+const SITE = 'https://www.empirialdesigns.co.za';
+const EMPTY_ROOT = '<div id="root"></div>';
+const WHATSAPP = 'https://wa.me/27651851943';
+
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// ---- shared markup -------------------------------------------------------
+const linkStyle = 'color:#fff;text-decoration:underline;text-underline-offset:3px';
+const h2Style = 'font-size:28px;line-height:1.1;letter-spacing:-0.02em;margin:40px 0 12px';
+const a = (href, text) => `<a href="${esc(href)}" style="${linkStyle}">${esc(text)}</a>`;
+const h2 = (text) => `<h2 style="${h2Style}">${esc(text)}</h2>`;
+const p = (text, style = 'max-width:620px;opacity:.85') => `<p style="${style}">${esc(text)}</p>`;
+const list = (items) =>
+  `<ul style="padding-left:20px;opacity:.85">\n${items
+    .map(([title, text]) => `<li><h3 style="font-size:17px;margin:12px 0 0">${esc(title)}</h3><p style="margin:2px 0 0">${esc(text)}</p></li>`)
+    .join('\n')}\n</ul>`;
+
+const frame = (body) => `<div id="root"><main style="min-height:100vh;background:#07060b;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;padding:48px 24px;line-height:1.6">
+<div style="max-width:960px;margin:0 auto">
+<p style="font-size:15px;font-weight:600;letter-spacing:.32em;margin:0 0 48px"><a href="/" style="color:#fff;text-decoration:none">EMPIRIAL</a></p>
+${body}
+<p style="opacity:.85;margin-top:40px">${[
+  a('/', 'Home'),
+  a('/services', 'Services'),
+  a('/portfolio', 'Portfolio'),
+  a('/about', 'About'),
+  a('/contact', 'Contact'),
+  a('/web-design-limpopo', 'Web design in Limpopo'),
+  a('mailto:info@empirialdesigns.co.za', 'info@empirialdesigns.co.za'),
+].join(' &middot; ')}</p>
+</div>
+</main></div>`;
+
+// ---- pages ---------------------------------------------------------------
+
+// Mirrors src/features/marketing/pages/PublicHome.tsx. Head tags come from index.html.
+const home = {
+  route: '/',
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Web, app and software studio</p>
+<h1 style="font-size:64px;line-height:.95;letter-spacing:-0.045em;margin:16px 0 0">Ideas to Reality</h1>
+${p('We design, build and grow websites, apps and software for South African businesses.', 'font-size:19px;max-width:520px;opacity:.9')}
+<p>${a('/portfolio', 'View our work')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
+${h2('Built in Limpopo, made for business')}
+${p('Empirial Designs is a web, app and software engineering studio in Makhado. We build websites, mobile apps and custom systems that help businesses run and grow.')}
+${h2('What We Offer')}
+${list([
+  ['Web Development', 'Business websites and online stores.'],
+  ['App Development', 'Android and iOS apps for your customers.'],
+  ['AI Automation', 'Smart tools that save your team time.'],
+  ['Custom Software', 'Dashboards and systems for your business.'],
+])}
+<p>${a('/services', 'Explore all services')}</p>
+${h2('Featured Creations')}
+${p('Real products we designed and built for real businesses.')}
+<p>${a('/work', 'Project reviews')}</p>
+${h2('See what yours could look like')}
+${p('Sample sites we built to show our work. Open one, click around, then tell us which style you like.')}`),
+};
+
+// Services named on the province pages: the `services` list in
+// src/features/marketing/EmpirialSite.tsx.
+const SERVICES = [
+  ['Landing Page', 'One page that turns visitors into enquiries.'],
+  ['Business Website', 'Your professional home online.'],
+  ['E-Commerce Website', 'Sell online, 24/7.'],
+  ['Application Development', 'A custom app built around how you work.'],
+  ['Custom Software Development', 'A full system: web application plus website.'],
+  ['AI Automation', 'Custom AI agents built to do real work, for businesses and individuals.'],
+  ['SEO & Social Media Management', 'Get found, stay visible.'],
+];
+
+// Mirrors ProvincePage in src/features/marketing/EmpirialSite.tsx with the
+// Limpopo entry of PROVINCES in src/features/marketing/lib/seo.ts.
+const limpopo = {
+  route: '/web-design-limpopo',
+  head: {
+    title: 'Web Design in Limpopo | EMPIRIAL',
+    description:
+      'Affordable, professional website design for businesses across Limpopo: Makhado, Polokwane, Thohoyandou, Tzaneen & more. Get a free quote from EMPIRIAL today.',
+    keywords:
+      'web design Limpopo, website design Makhado, web designer Louis Trichardt, website design Polokwane, EMPIRIAL Limpopo, Empirial Designs',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: 'EMPIRIAL',
+      url: `${SITE}/web-design-limpopo`,
+      telephone: '+27651851943',
+      email: 'info@empirialdesigns.co.za',
+      areaServed: 'Limpopo',
+      address: { '@type': 'PostalAddress', addressLocality: 'Makhado', addressRegion: 'Limpopo', addressCountry: 'ZA' },
+    },
+  },
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Web design in Limpopo</p>
+<h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">Web Design in Limpopo That Gets Your Business Found</h1>
+${p("EMPIRIAL is a digital studio based right here in Makhado (Louis Trichardt), building websites for businesses across Limpopo. Whether you're a law firm in Polokwane, a guesthouse in Tzaneen, an electrician in Thohoyandou, or a retailer in Phalaborwa, we build fast, mobile-friendly websites designed to turn visitors into customers.", 'font-size:18px;max-width:680px;opacity:.9')}
+<p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
+${h2('What we build in Limpopo')}
+${p('We work with businesses across the whole province: Makhado, Polokwane, Thohoyandou, Tzaneen, Phalaborwa, Mokopane, Giyani and Bela-Bela. We combine local market knowledge with modern web design and automation tools most agencies in the region don’t offer.')}
+${list(SERVICES)}
+<p>${a('/services', 'View our full services')}</p>
+${h2('Ready for a website that gets found in Limpopo?')}
+${p('Get a free, no-obligation quote. We will tell you exactly what it takes to get your business showing up online.')}
+<p>${a('/contact', 'Get a free quote')}</p>`),
+};
+
+const PAGES = [home, limpopo];
+
+// ---- head rewriting --------------------------------------------------------
+function replaceOnce(html, re, value, label) {
+  const matches = html.match(new RegExp(re.source, 'g'));
+  if (!matches || matches.length !== 1) throw new Error(`[static-pages] expected one ${label}, found ${matches ? matches.length : 0}`);
+  return html.replace(re, value);
+}
+
+function withHead(html, route, head) {
+  const url = `${SITE}${route}`;
+  const t = esc(head.title);
+  const d = esc(head.description);
+  html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${t}</title>`, 'title');
+  html = replaceOnce(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${d}" />`, 'description');
+  html = replaceOnce(html, /<meta name="keywords" content="[^"]*" \/>/, `<meta name="keywords" content="${esc(head.keywords)}" />`, 'keywords');
+  html = replaceOnce(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`, 'canonical');
+  html = replaceOnce(html, /<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${t}" />`, 'og:title');
+  html = replaceOnce(html, /<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${d}" />`, 'og:description');
+  html = replaceOnce(html, /<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`, 'og:url');
+  html = replaceOnce(html, /<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${t}" />`, 'twitter:title');
+  html = replaceOnce(html, /<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`, 'twitter:description');
+  if (head.jsonLd) {
+    // Same id useSeo() uses, so the client replaces it instead of adding a second copy.
+    const ld = JSON.stringify(head.jsonLd).replace(/</g, '\\u003c');
+    html = replaceOnce(html, /<\/head>/, `<script type="application/ld+json" id="route-json-ld">${ld}</script>\n  </head>`, '</head>');
+  }
+  return html;
+}
+
+// ---- main ----------------------------------------------------------------
+const shell = await readFile(path.join(distDir, 'index.html'), 'utf8');
+if (!shell.includes(EMPTY_ROOT)) throw new Error(`[static-pages] ${EMPTY_ROOT} not found in dist/index.html`);
+await writeFile(path.join(distDir, 'spa.html'), shell, 'utf8');
+console.log('[static-pages] wrote dist/spa.html (SPA shell)');
+
+for (const page of PAGES) {
+  let html = page.head ? withHead(shell, page.route, page.head) : shell;
+  html = html.replace(EMPTY_ROOT, page.root);
+  const outDir = page.route === '/' ? distDir : path.join(distDir, page.route.slice(1));
+  await mkdir(outDir, { recursive: true });
+  await writeFile(path.join(outDir, 'index.html'), html, 'utf8');
+  console.log(`[static-pages] wrote ${path.relative(distDir, path.join(outDir, 'index.html'))}`);
+}

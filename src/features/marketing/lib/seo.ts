@@ -17,7 +17,7 @@ export type SeoMeta = {
   jsonLd?: Record<string, unknown>;
 };
 
-const SITE = 'https://empirialdesigns.co.za';
+const SITE = 'https://www.empirialdesigns.co.za';
 const JSON_LD_ID = 'route-json-ld';
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {

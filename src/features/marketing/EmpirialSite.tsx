@@ -1187,7 +1187,7 @@ export const ProvincePage = ({ copy }: { copy: ProvinceCopy }) => {
       '@context': 'https://schema.org',
       '@type': 'ProfessionalService',
       name: 'EMPIRIAL',
-      url: `https://empirialdesigns.co.za/${copy.slug}`,
+      url: `https://www.empirialdesigns.co.za/${copy.slug}`,
       telephone: '+27651851943',
       email: 'info@empirialdesigns.co.za',
       areaServed: copy.province,
