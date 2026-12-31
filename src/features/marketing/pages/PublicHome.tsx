@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
+  ChevronDown,
   Code2,
   Cpu,
   Gem,
@@ -15,6 +16,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Chip, GlassPage, Heading, Nav, WHATSAPP, display, fadeUp, glass, press } from '@/features/marketing/components/GlassSite';
+import { useSeo } from '@/features/marketing/lib/seo';
+import homeData from '@/features/marketing/lib/home.json';
 import heroImg from '@/assets/Brand ID/generated/empirial-hero.webp';
 import stageImg from '@/assets/Brand ID/generated/empirial-brand-stage.webp';
 import aiImg from '@/assets/Brand ID/generated/empirial-ai-automation.webp';
@@ -99,7 +102,7 @@ const Hero = () => (
     <Nav />
     <div className="px-6 pb-14 pt-[132px] sm:px-14 sm:pt-[150px]">
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 80, damping: 18 }}>
-        <Chip dark>Web, app and software studio</Chip>
+        <Chip dark>Empirial Designs · Web, app and AI studio</Chip>
         <h1 className={`${display} mt-6 text-[64px] font-semibold leading-[.92] tracking-[-0.045em] text-white sm:text-[96px] lg:text-[116px]`}>
           Ideas to
           <br />
@@ -158,7 +161,7 @@ const About = () => (
   <motion.section {...fadeUp} className={`${glass} grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_1.05fr_.95fr]`}>
     <div>
       <Chip>About Us</Chip>
-      <Heading className="mt-5">Built in Limpopo, made for business</Heading>
+      <Heading className="mt-5">Empirial Designs, built in Makhado, Limpopo</Heading>
       <p className="mt-5 max-w-[380px] text-[15px] leading-[1.7] text-[#4a4656]">
         Empirial Designs is a web, app and software engineering studio in Makhado. We build websites, mobile apps and custom systems that help businesses run and grow. We work with clients across South Africa and internationally, remotely over WhatsApp and email.
       </p>
@@ -187,7 +190,7 @@ const Services = () => (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <Chip>Our Services</Chip>
-        <Heading className="mt-4">What We Offer</Heading>
+        <Heading className="mt-4">Web development, apps and AI automation</Heading>
       </div>
       <Link to="/services" className={`inline-flex items-center gap-2 rounded-full text-sm font-semibold text-[#111] ${press}`}>
         Explore all services <ArrowRight className="h-4 w-4" />
@@ -381,10 +384,54 @@ const Blog = () => (
   </motion.section>
 );
 
+// The questions, the homepage title and its description live in
+// lib/home.json, which scripts/static-pages.mjs also reads, so the FAQ text
+// and FAQPage data Google reads match this page.
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeData.faq.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+
+const Faq = () => (
+  <motion.section {...fadeUp} className={`${glass} grid gap-8 p-6 sm:p-10 lg:grid-cols-[.8fr_1.6fr]`}>
+    <div>
+      <Chip>FAQ</Chip>
+      <Heading className="mt-5">Questions about Empirial Designs</Heading>
+      <p className="mt-5 max-w-[340px] text-[15px] leading-[1.7] text-[#4a4656]">
+        Still not sure? Send us a message and we will answer it directly.
+      </p>
+      <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`mt-7 inline-flex items-center gap-2.5 rounded-full bg-[#111] px-6 py-3.5 text-sm font-semibold text-white ${press}`}>
+        <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
+      </a>
+    </div>
+    <div className="grid gap-3">
+      {homeData.faq.map(({ q, a }) => (
+        <details
+          key={q}
+          className="group rounded-[20px] border border-white bg-white/70 px-5 py-4 shadow-[0_10px_24px_-16px_rgba(27,16,48,.35)] open:bg-white/90"
+        >
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[12px] text-[16px] font-semibold leading-snug text-[#111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c3aed] [&::-webkit-details-marker]:hidden">
+            <h3>{q}</h3>
+            <ChevronDown className="h-5 w-5 shrink-0 text-[#5b21b6] transition-transform duration-200 group-open:rotate-180" />
+          </summary>
+          <p className="mt-3 text-[15px] leading-[1.7] text-[#4a4656]">{a}</p>
+        </details>
+      ))}
+    </div>
+  </motion.section>
+);
+
 const SHOW_TESTIMONIALS = true;
 const SHOW_BLOG = false;
 
-const PublicHome = () => (
+const PublicHome = () => {
+  useSeo({ title: homeData.title, description: homeData.description, path: '/', jsonLd: faqJsonLd });
+  return (
   <GlassPage>
     <Hero />
     <About />
@@ -395,7 +442,9 @@ const PublicHome = () => (
         hidden. Set SHOW_BLOG to true to show it. */}
     {SHOW_TESTIMONIALS && <Testimonials />}
     {SHOW_BLOG && <Blog />}
+    <Faq />
   </GlassPage>
-);
+  );
+};
 
 export default PublicHome;

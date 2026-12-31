@@ -92,16 +92,30 @@ ${body}
 
 // ---- pages ---------------------------------------------------------------
 
-// Mirrors src/features/marketing/pages/PublicHome.tsx. Head tags come from index.html.
+// Mirrors src/features/marketing/pages/PublicHome.tsx. The title, description
+// and FAQ come from lib/home.json, the same file the React page reads.
+const HOME = JSON.parse(await readFile(path.resolve(__dirname, '..', 'src/features/marketing/lib/home.json'), 'utf8'));
 const home = {
   route: '/',
-  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Web, app and software studio</p>
+  head: {
+    title: HOME.title,
+    description: HOME.description,
+    keywords:
+      'Empirial Designs, Empirial, EmpirialDesigns, web development Makhado, website design Louis Trichardt, web design Limpopo, app development South Africa, AI automation South Africa',
+    // Same FAQPage data PublicHome passes to useSeo().
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: HOME.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
+  },
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Empirial Designs · Web, app and AI studio</p>
 <h1 style="font-size:64px;line-height:.95;letter-spacing:-0.045em;margin:16px 0 0">Ideas to Reality</h1>
 ${p('We design, build and grow websites, apps and software for South African businesses.', 'font-size:19px;max-width:520px;opacity:.9')}
 <p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')} &middot; ${a('/portfolio', 'View our work')}</p>
-${h2('Built in Limpopo, made for business')}
+${h2('Empirial Designs, built in Makhado, Limpopo')}
 ${p('Empirial Designs is a web, app and software engineering studio in Makhado. We build websites, mobile apps and custom systems that help businesses run and grow. We work with clients across South Africa and internationally, remotely over WhatsApp and email.')}
-${h2('What We Offer')}
+${h2('Web development, apps and AI automation')}
 ${list([
   ['Web Development', 'Business websites and online stores.'],
   ['App Development', 'Android and iOS apps for your customers.'],
@@ -113,7 +127,9 @@ ${h2('Featured Creations')}
 ${p('Real products we designed and built for real businesses.')}
 <p>${a('/work', 'Project reviews')}</p>
 ${h2('See what yours could look like')}
-${p('Sample sites we built to show our work. Open one, click around, then tell us which style you like.')}`),
+${p('Sample sites we built to show our work. Open one, click around, then tell us which style you like.')}
+${h2('Questions about Empirial Designs')}
+${HOME.faq.map(({ q, a }) => `<h3 style="font-size:19px;margin:24px 0 0">${esc(q)}</h3>\n${p(a)}`).join('\n')}`),
 };
 
 // Services named on the province pages: the `services` list in
@@ -224,17 +240,17 @@ ${p('Get a free, no-obligation quote. We will tell you exactly what it takes to 
 const servicesPage = {
   route: '/services',
   head: {
-    title: 'Services and Pricing | Empirial Designs',
+    title: 'Web, App & AI Automation Services and Prices | Empirial Designs',
     description:
-      'Landing pages from R1,500, websites from R2,500, e-commerce from R5,000, apps, custom software, AI automation and SEO. Clear, fixed prices from Empirial Designs in Limpopo.',
+      'Empirial Designs in Makhado, Limpopo: landing pages from R1,500, websites from R2,500, online stores from R5,000, apps, custom software and AI automation.',
     keywords:
       'website design prices South Africa, web design Limpopo, landing page, business website, e-commerce website, app development, AI automation, SEO, Empirial Designs',
   },
-  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Services and pricing</p>
+  root: frame(`<p style="font-size:13px;opacity:.8;margin:0">Empirial Designs services</p>
 <h1 style="font-size:52px;line-height:1;letter-spacing:-0.04em;margin:16px 0 0">Clear prices for serious digital work</h1>
-${p('Websites, online stores, apps, custom software, AI agents and SEO. One fixed price per service, so you know the cost before we start.', 'font-size:18px;max-width:680px;opacity:.9')}
+${p('Web development, mobile apps, custom software and AI automation from Empirial Designs in Makhado (Louis Trichardt), Limpopo. One fixed price per service, so you know the cost before we start.', 'font-size:18px;max-width:680px;opacity:.9')}
 <p>${a('/contact', 'Get a free quote')} &middot; ${a(WHATSAPP, 'Chat on WhatsApp')}</p>
-${h2('Projects we build and hand over')}
+${h2('Web and app development, built and handed over')}
 ${p('Pay once. We design, build, launch and hand it over to you.')}
 ${list([
   ['Landing Page: R1,500', 'A single, focused page for one offer, event or product. Ideal when you need to start advertising quickly and want every visitor to call, message or fill in a form.'],
@@ -243,7 +259,7 @@ ${list([
   ['Application Development: from R15,000', 'A web or mobile app with user accounts, built for your customers or your team to use every day. Price depends on the number of screens and features.'],
   ['Custom Software Development: from R25,000', 'A complete system built for your business: a public website that brings customers in, and a web application behind it where you, your staff and your clients log in to do the work.'],
 ])}
-${h2('Plans that keep working')}
+${h2('AI automation and SEO plans that keep working')}
 ${p('Pick a plan, change it any month. No hidden extras.')}
 ${list([
   ['AI Automation: R1,500, R3,500 or R7,500 a month', 'We build AI agents that answer customers, capture leads, follow up and handle repeat admin, then keep them running and improving every month.'],

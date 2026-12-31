@@ -524,9 +524,9 @@ const Process = () => (
 
 export const ServicesPage = () => {
   useSeo({
-    title: 'Services and Pricing | Empirial Designs',
+    title: 'Web, App & AI Automation Services and Prices | Empirial Designs',
     description:
-      'Landing pages from R1,500, websites from R2,500, e-commerce from R5,000, apps, custom software, AI automation and SEO. Clear, fixed prices from Empirial Designs in Limpopo.',
+      'Empirial Designs in Makhado, Limpopo: landing pages from R1,500, websites from R2,500, online stores from R5,000, apps, custom software and AI automation.',
     path: '/services',
   });
   const onceOff = services.filter((s) => s.cadence === 'Once-off');
@@ -536,10 +536,10 @@ export const ServicesPage = () => {
       <PageHero
         image={aiImg}
         imagePos="object-[70%_center]"
-        chip="Services and pricing"
+        chip="Empirial Designs services"
         title="Clear prices for"
         accent="serious digital work"
-        intro="Websites, online stores, apps, custom software, AI agents and SEO. One fixed price per service, so you know the cost before we start."
+        intro="Web development, mobile apps, custom software and AI automation from Empirial Designs in Makhado (Louis Trichardt), Limpopo. One fixed price per service, so you know the cost before we start."
       >
         <a href="#pricing" className={lightButton}>
           See the prices <ArrowRight className="h-[18px] w-[18px]" />
@@ -563,7 +563,7 @@ export const ServicesPage = () => {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Chip>Built once</Chip>
-            <Heading className="mt-4">Projects we build and hand over</Heading>
+            <Heading className="mt-4">Web and app development, built and handed over</Heading>
           </div>
           <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">Pay once. We design, build, launch and hand it over to you.</p>
         </div>
@@ -578,7 +578,7 @@ export const ServicesPage = () => {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Chip>Monthly</Chip>
-            <Heading className="mt-4">Plans that keep working</Heading>
+            <Heading className="mt-4">AI automation and SEO plans that keep working</Heading>
           </div>
           <p className="max-w-[360px] text-[15px] leading-[1.7] text-[#4a4656]">Pick a plan, change it any month. No hidden extras.</p>
         </div>
